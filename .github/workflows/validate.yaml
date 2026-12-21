@@ -1,4 +1,4 @@
-name: Validate
+name: Validate & Test
 
 on:
   push:
@@ -8,7 +8,17 @@ on:
   workflow_dispatch:
 
 jobs:
+  validate-hassfest:
+    name: Hassfest Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hassfest validation
+        uses: home-assistant/actions/hassfest@master
+
   validate-hacs:
+    name: HACS Validation
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,9 +27,28 @@ jobs:
         with:
           category: integration
 
-  validate-hassfest:
+  test-backend:
+    name: Backend Pytest & Coverage
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Hassfest validation
-        uses: home-assistant/actions/hassfest@master
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Home Assistant & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install homeassistant "rarfile>=4.2" pillow pytest pytest-asyncio pytest-cov pytest-aiohttp
+      - name: Run pytest with branch coverage
+        run: pytest --cov=custom_components.archive_media --cov-report=term-missing
+
+  test-frontend:
+    name: Frontend Lightbox Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Node frontend tests
+        run: node --test tests/frontend/lightbox.test.mjs
