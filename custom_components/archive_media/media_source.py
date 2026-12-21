@@ -64,6 +64,7 @@ from .const import (
     CONF_FIT_MODE,
     CONF_FOLDERS,
     CONF_LABEL,
+    CONF_LIGHTBOX_SCOPE,
     CONF_NAME,
     CONF_PATH,
     CONF_PRELOAD_PAGES,
@@ -78,6 +79,7 @@ from .const import (
     DEFAULT_COVER_MAX_SUBDIRS,
     DEFAULT_ENABLE_THUMBNAILS,
     DEFAULT_FIT_MODE,
+    DEFAULT_LIGHTBOX_SCOPE,
     DEFAULT_NAME,
     DEFAULT_PRELOAD_PAGES,
     DEFAULT_READING_DIRECTION,
@@ -91,6 +93,7 @@ from .const import (
     IMAGE_EXTENSIONS,
     ISSUE_FOLDER_NOT_FOUND_PREFIX,
     ISSUE_RAR_TOOL_MISSING,
+    LIGHTBOX_SCOPES,
     MAX_COVER_CACHE,
     MAX_THUMB_CACHE,
     MIME_TYPE_OVERRIDES,
@@ -173,6 +176,7 @@ class RuntimeSettings:
     name: str
     folders: dict[str, FolderConfig]
     sort_order: str = DEFAULT_SORT_ORDER
+    lightbox_scope: str = DEFAULT_LIGHTBOX_SCOPE
     default_reading_direction: str = DEFAULT_READING_DIRECTION
     default_fit_mode: str = DEFAULT_FIT_MODE
     show_hidden_files: bool = DEFAULT_SHOW_HIDDEN
@@ -257,6 +261,10 @@ def build_runtime_settings(
     if sort_order not in SORT_ORDERS:
         sort_order = DEFAULT_SORT_ORDER
 
+    lightbox_scope = str(merged.get(CONF_LIGHTBOX_SCOPE, DEFAULT_LIGHTBOX_SCOPE))
+    if lightbox_scope not in LIGHTBOX_SCOPES:
+        lightbox_scope = DEFAULT_LIGHTBOX_SCOPE
+
     reading_dir = str(merged.get(CONF_READING_DIRECTION, DEFAULT_READING_DIRECTION))
     if reading_dir not in READING_DIRECTIONS:
         reading_dir = DEFAULT_READING_DIRECTION
@@ -283,6 +291,7 @@ def build_runtime_settings(
         name=name,
         folders=folders,
         sort_order=sort_order,
+        lightbox_scope=lightbox_scope,
         default_reading_direction=reading_dir,
         default_fit_mode=fit_mode,
         show_hidden_files=bool(merged.get(CONF_SHOW_HIDDEN, DEFAULT_SHOW_HIDDEN)),
@@ -891,6 +900,7 @@ class ArchiveMediaManager:
     def get_ws_config(self) -> dict[str, Any]:
         """Return frontend lightbox default configuration."""
         return {
+            CONF_LIGHTBOX_SCOPE: self.settings.lightbox_scope,
             CONF_READING_DIRECTION: self.settings.default_reading_direction,
             CONF_FIT_MODE: self.settings.default_fit_mode,
             CONF_PRELOAD_PAGES: self.settings.preload_pages,

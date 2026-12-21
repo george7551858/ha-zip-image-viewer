@@ -120,6 +120,7 @@
         "data": {
           "name": "显示名称",
           "sort_order": "文件夹与压缩包排序方式",
+          "lightbox_scope": "灯箱阅读器应用范围",
           "default_reading_direction": "默认阅读方向",
           "default_fit_mode": "默认图片适配模式",
           "show_hidden_files": "显示隐藏文件（点号开头）"
@@ -127,6 +128,7 @@
         "data_description": {
           "name": "在 Home Assistant 媒体浏览器中显示的名称。",
           "sort_order": "压缩包内的页面始终保持自然升序排列以符合阅读顺序。",
+          "lightbox_scope": "选择要在媒体浏览器的哪些范围内启用专属灯箱阅读器。",
           "default_reading_direction": "浏览器尚未自行切换方向时应用的默认翻页方向。",
           "default_fit_mode": "打开灯箱时的默认图片缩放适配模式。",
           "show_hidden_files": "是否显示以 `.` 开头的文件或文件夹。"
@@ -164,6 +166,13 @@
     }
   },
   "selector": {
+    "lightbox_scope": {
+      "options": {
+        "archive_media": "已配置的文件夹（仅本集成中）",
+        "all": "全部（包含其他媒体文件夹）",
+        "disabled": "不使用"
+      }
+    },
     "sort_order": {
       "options": {
         "natural_asc": "名称（自然升序，A→Z）",

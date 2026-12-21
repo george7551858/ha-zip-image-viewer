@@ -120,6 +120,7 @@
         "data": {
           "name": "Nom d'affichage",
           "sort_order": "Tri des dossiers et archives",
+          "lightbox_scope": "Portée de la visionneuse",
           "default_reading_direction": "Sens de lecture par défaut",
           "default_fit_mode": "Mode d'ajustement par défaut",
           "show_hidden_files": "Afficher les fichiers cachés (points)"
@@ -127,6 +128,7 @@
         "data_description": {
           "name": "Nom affiché dans le navigateur multimédia de Home Assistant.",
           "sort_order": "Les pages à l'intérieur des archives conservent toujours un tri naturel croissant.",
+          "lightbox_scope": "Choisissez où activer la visionneuse avancée dans le navigateur multimédia.",
           "default_reading_direction": "Direction utilisée en l'absence de préférence locale du navigateur.",
           "default_fit_mode": "Mode de mise à l'échelle par défaut à l'ouverture de la visionneuse.",
           "show_hidden_files": "Inclure les fichiers et dossiers commençant par un point."
@@ -164,6 +166,13 @@
     }
   },
   "selector": {
+    "lightbox_scope": {
+      "options": {
+        "archive_media": "Dossiers configurés (cette intégration uniquement)",
+        "all": "Tout (y compris les autres dossiers multimédias)",
+        "disabled": "Désactivé"
+      }
+    },
     "sort_order": {
       "options": {
         "natural_asc": "Nom (ordre naturel croissant, A→Z)",

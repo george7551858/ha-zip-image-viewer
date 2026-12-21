@@ -120,6 +120,7 @@
         "data": {
           "name": "Nombre visible",
           "sort_order": "Orden de carpetas y archivos",
+          "lightbox_scope": "Ámbito del visor Lightbox",
           "default_reading_direction": "Dirección de lectura predeterminada",
           "default_fit_mode": "Modo de ajuste predeterminado",
           "show_hidden_files": "Mostrar archivos ocultos (con punto)"
@@ -127,6 +128,7 @@
         "data_description": {
           "name": "Nombre mostrado en el explorador multimedia de Home Assistant.",
           "sort_order": "Las páginas dentro de archivos comprimidos siempre mantienen orden natural ascendente.",
+          "lightbox_scope": "Elige dónde se activa el visor mejorado en el explorador multimedia.",
           "default_reading_direction": "Dirección aplicada cuando el navegador no tiene una preferencia local.",
           "default_fit_mode": "Modo de escalado predeterminado al abrir el visor.",
           "show_hidden_files": "Incluir archivos y carpetas que comienzan con un punto."
@@ -164,6 +166,13 @@
     }
   },
   "selector": {
+    "lightbox_scope": {
+      "options": {
+        "archive_media": "Carpetas configuradas (solo esta integración)",
+        "all": "Todo (incluidas otras carpetas multimedia)",
+        "disabled": "No usar"
+      }
+    },
     "sort_order": {
       "options": {
         "natural_asc": "Nombre (natural ascendente, A→Z)",

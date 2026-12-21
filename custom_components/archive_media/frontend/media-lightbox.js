@@ -14,7 +14,10 @@
     rtl: "archive_media_lightbox_rtl",
     spread: "archive_media_lightbox_spread",
     fit: "archive_media_lightbox_fit",
+    scope: "archive_media_lightbox_scope",
   };
+  const VALID_SCOPES = ["archive_media", "all", "disabled"];
+  const CONFIG_SYNC_TTL_MS = 5000;
   const FIT_MODES = ["contain", "fit_width", "fit_height", "original"];
   const SWIPE_THRESHOLD_PX = 44;
   const HUD_HIDE_DELAY_MS = 2500;
@@ -427,6 +430,9 @@
     rtl: readStorage(STORAGE_KEYS.rtl) === "true",
     spread: readStorage(STORAGE_KEYS.spread) === "true",
     fitMode: FIT_MODES.includes(readStorage(STORAGE_KEYS.fit)) ? readStorage(STORAGE_KEYS.fit) : "contain",
+    lightboxScope: VALID_SCOPES.includes(readStorage(STORAGE_KEYS.scope))
+      ? readStorage(STORAGE_KEYS.scope)
+      : "archive_media",
     preloadPages: 2,
     zoom: 1,
     panX: 0,
@@ -439,7 +445,7 @@
     urlCache: new Map(),
     sizeCache: new Map(),
     renderToken: 0,
-    backendConfigLoaded: false,
+    lastConfigSync: 0,
   };
 
   let hudTimer = null;
@@ -475,14 +481,58 @@
     return null;
   }
 
-  async function syncBackendConfig(hass) {
-    if (!hass || state.backendConfigLoaded) {
+  function isArchiveMediaContext(currentItem, sourceUrl) {
+    if (
+      currentItem &&
+      typeof currentItem.media_content_id === "string" &&
+      currentItem.media_content_id.startsWith("media-source://archive_media")
+    ) {
+      return true;
+    }
+    if (typeof sourceUrl === "string") {
+      try {
+        const pathname = new URL(sourceUrl, window.location.origin).pathname;
+        if (pathname.startsWith("/api/archive_media/")) {
+          return true;
+        }
+      } catch {
+        if (sourceUrl.startsWith("/api/archive_media/")) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function findGlobalHass() {
+    if (state.hass) {
+      return state.hass;
+    }
+    if (document && typeof document.querySelector === "function") {
+      const haEl = document.querySelector("home-assistant");
+      if (haEl && haEl.hass) {
+        return haEl.hass;
+      }
+    }
+    return null;
+  }
+
+  async function syncBackendConfig(hass, force = false) {
+    if (!hass || typeof hass.callWS !== "function") {
       return;
     }
+    const now = Date.now();
+    if (!force && state.lastConfigSync > 0 && now - state.lastConfigSync < CONFIG_SYNC_TTL_MS) {
+      return;
+    }
+    state.lastConfigSync = now;
     try {
       const cfg = await hass.callWS({ type: "archive_media/get_config" });
-      state.backendConfigLoaded = true;
       if (cfg && typeof cfg === "object") {
+        if (VALID_SCOPES.includes(cfg.lightbox_scope)) {
+          state.lightboxScope = cfg.lightbox_scope;
+          writeStorage(STORAGE_KEYS.scope, cfg.lightbox_scope);
+        }
         if (typeof cfg.preload_pages === "number" && Number.isFinite(cfg.preload_pages)) {
           state.preloadPages = Math.max(0, Math.min(5, cfg.preload_pages));
         }
@@ -500,6 +550,24 @@
       }
     } catch {
       // backend WS command unavailable; use local defaults
+    }
+  }
+
+  function bootstrapBackendConfig() {
+    let attempts = 0;
+    const trySync = () => {
+      const hass = findGlobalHass();
+      if (hass) {
+        syncBackendConfig(hass, true);
+        return;
+      }
+      attempts += 1;
+      if (attempts < 15) {
+        setTimeout(trySync, 500);
+      }
+    };
+    if (document && typeof document.querySelector === "function") {
+      trySync();
     }
   }
 
@@ -1922,14 +1990,30 @@
         return;
       }
 
+      if (panel.hass) {
+        state.hass = panel.hass;
+        syncBackendConfig(panel.hass, false);
+      }
+
       const currentItem = panel._currentItem;
+      const sourceUrl = detail.dialogParams.sourceUrl;
+
+      if (state.lightboxScope === "disabled") {
+        return;
+      }
+      if (
+        state.lightboxScope === "archive_media" &&
+        !isArchiveMediaContext(currentItem, sourceUrl)
+      ) {
+        return;
+      }
+
       const children =
         currentItem && Array.isArray(currentItem.children)
           ? currentItem.children.filter(isImageItem)
           : [];
 
       const clickedTitle = detail.dialogParams.title;
-      const sourceUrl = detail.dialogParams.sourceUrl;
 
       let items = children;
       let startIndex = -1;
@@ -1986,4 +2070,13 @@
     },
     true
   );
+
+  window.addEventListener("location-changed", () => {
+    const hass = findGlobalHass();
+    if (hass) {
+      syncBackendConfig(hass, true);
+    }
+  });
+
+  bootstrapBackendConfig();
 })();

@@ -120,6 +120,7 @@
         "data": {
           "name": "表示名",
           "sort_order": "フォルダとアーカイブの並び順",
+          "lightbox_scope": "ライトボックスの適用範囲",
           "default_reading_direction": "デフォルトの読み方向",
           "default_fit_mode": "デフォルトの画像フィットモード",
           "show_hidden_files": "隠しファイルを表示（ドット始まり）"
@@ -127,6 +128,7 @@
         "data_description": {
           "name": "Home Assistant のメディアブラウザに表示される名前です。",
           "sort_order": "アーカイブ内のページは常に自然昇順で表示されます。",
+          "lightbox_scope": "メディアブラウザ内で専用ライトボックスリーダーを有効にする範囲を選択します。",
           "default_reading_direction": "ローカルの上書き設定がない場合に適用される読み方向です。",
           "default_fit_mode": "ライトボックスを開いたときの既定の拡大縮小モードです。",
           "show_hidden_files": "`.` で始まるファイルやフォルダを含めます。"
@@ -164,6 +166,13 @@
     }
   },
   "selector": {
+    "lightbox_scope": {
+      "options": {
+        "archive_media": "設定済みフォルダのみ（本インテグレーション内）",
+        "all": "すべて（他のメディアフォルダを含む）",
+        "disabled": "使用しない"
+      }
+    },
     "sort_order": {
       "options": {
         "natural_asc": "名前（自然昇順、A→Z）",

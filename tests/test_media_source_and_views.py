@@ -420,11 +420,13 @@ async def test_edge_cases_corrupt_archives_etag_thumbnails_and_search_branches(
         data={
             am_const.CONF_ROOT_DIR: str(sample_media_tree["root"]),
             am_const.CONF_SORT_ORDER: "invalid_sort",
+            am_const.CONF_LIGHTBOX_SCOPE: "invalid_scope",
             am_const.CONF_READING_DIRECTION: "invalid_dir",
             am_const.CONF_FIT_MODE: "invalid_fit",
         }
     )
     assert s_fallback.sort_order == am_const.DEFAULT_SORT_ORDER
+    assert s_fallback.lightbox_scope == am_const.DEFAULT_LIGHTBOX_SCOPE
     assert s_fallback.default_reading_direction == am_const.DEFAULT_READING_DIRECTION
     assert s_fallback.default_fit_mode == am_const.DEFAULT_FIT_MODE
 

@@ -120,6 +120,7 @@
         "data": {
           "name": "顯示名稱",
           "sort_order": "資料夾與壓縮檔排序方式",
+          "lightbox_scope": "燈箱閱讀器套用範圍",
           "default_reading_direction": "預設閱讀方向",
           "default_fit_mode": "預設圖片貼合模式",
           "show_hidden_files": "顯示隱藏檔案（點號開頭）"
@@ -127,6 +128,7 @@
         "data_description": {
           "name": "在 Home Assistant 媒體瀏覽器中顯示的名稱。",
           "sort_order": "壓縮檔內的頁面永遠維持自然升冪排序以符合閱讀順序。",
+          "lightbox_scope": "選擇要在媒體瀏覽器的哪些範圍啟用專屬燈箱閱讀器。",
           "default_reading_direction": "瀏覽器尚未自行切換方向時所套用的預設翻頁方向。",
           "default_fit_mode": "開啟燈箱時的預設圖片縮放貼合模式。",
           "show_hidden_files": "是否顯示以 `.` 開頭的檔案或資料夾。"
@@ -164,6 +166,13 @@
     }
   },
   "selector": {
+    "lightbox_scope": {
+      "options": {
+        "archive_media": "已設定的資料夾（本整合套件中）",
+        "all": "全部（包含其他媒體資料夾）",
+        "disabled": "不使用"
+      }
+    },
     "sort_order": {
       "options": {
         "natural_asc": "名稱（自然升冪，A→Z）",

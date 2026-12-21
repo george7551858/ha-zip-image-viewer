@@ -472,3 +472,119 @@ test("supports all 8 languages, fit cycling, jump popover, scrubber, help modal,
   assert.equal(host.style.display, "none");
 });
 
+test("enforces lightbox_scope modes (archive_media, all, disabled) and refreshes on location-changed", async () => {
+  let activeScope = "archive_media";
+  const fakeHass = {
+    language: "zh-Hant",
+    async callWS(msg) {
+      if (msg.type === "archive_media/get_config") {
+        return { lightbox_scope: activeScope };
+      }
+      if (msg.type === "media_source/resolve_media") {
+        return { url: "/api/archive_media/item/lib/01.png" };
+      }
+      return {};
+    },
+  };
+
+  const { windowObj, body } = createSandbox();
+  windowObj.document.querySelector = (sel) =>
+    sel === "home-assistant" ? { hass: fakeHass } : null;
+
+  const fireShowDialog = ({ mediaContentId, sourceUrl, title }) => {
+    let prevented = false;
+    const panel = {
+      tagName: "HA-PANEL-MEDIA-BROWSER",
+      hass: fakeHass,
+      _currentItem: {
+        media_content_id: mediaContentId,
+        children: [
+          {
+            media_content_id: `${mediaContentId}/${title}`,
+            title,
+            media_class: "image",
+            media_content_type: "image/png",
+            can_play: true,
+          },
+        ],
+      },
+    };
+    windowObj.dispatchWindowEvent("show-dialog", {
+      detail: {
+        dialogTag: "hui-dialog-web-browser-play-media",
+        dialogParams: { sourceType: "image/png", title, sourceUrl },
+      },
+      composedPath: () => [panel],
+      preventDefault() {
+        prevented = true;
+      },
+      stopImmediatePropagation() {},
+    });
+    return prevented;
+  };
+
+  // 1. Default scope = "archive_media": ignores Local Media, intercepts Archive Media
+  assert.equal(
+    fireShowDialog({
+      mediaContentId: "media-source://media_source/local",
+      sourceUrl: "/media/local/photo.png",
+      title: "photo.png",
+    }),
+    false
+  );
+  assert.equal(body.children.length, 0);
+
+  assert.equal(
+    fireShowDialog({
+      mediaContentId: "media-source://archive_media/lib",
+      sourceUrl: "/api/archive_media/item/lib/01.png",
+      title: "01.png",
+    }),
+    true
+  );
+  await flushAsync();
+  assert.equal(body.children[0].style.display, "block");
+  windowObj.dispatchWindowEvent("keydown", {
+    key: "Escape",
+    target: body.children[0],
+    composedPath: () => [body.children[0]],
+    preventDefault() {},
+    stopPropagation() {},
+  });
+
+  // 2. Switch backend scope to "all" and fire location-changed -> intercepts Local Media too!
+  activeScope = "all";
+  windowObj.dispatchWindowEvent("location-changed", {});
+  await flushAsync();
+  assert.equal(
+    fireShowDialog({
+      mediaContentId: "media-source://media_source/local",
+      sourceUrl: "/media/local/photo.png",
+      title: "photo.png",
+    }),
+    true
+  );
+  await flushAsync();
+  windowObj.dispatchWindowEvent("keydown", {
+    key: "Escape",
+    target: body.children[0],
+    composedPath: () => [body.children[0]],
+    preventDefault() {},
+    stopPropagation() {},
+  });
+
+  // 3. Switch backend scope to "disabled" and fire location-changed -> ignores Archive Media too!
+  activeScope = "disabled";
+  windowObj.dispatchWindowEvent("location-changed", {});
+  await flushAsync();
+  assert.equal(
+    fireShowDialog({
+      mediaContentId: "media-source://archive_media/lib",
+      sourceUrl: "/api/archive_media/item/lib/01.png",
+      title: "01.png",
+    }),
+    false
+  );
+});
+
+

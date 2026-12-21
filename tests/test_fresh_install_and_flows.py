@@ -170,6 +170,7 @@ async def test_fresh_install_full_lifecycle(
     ws_conn.send_result.assert_called_once_with(
         42,
         {
+            am_const.CONF_LIGHTBOX_SCOPE: "archive_media",
             am_const.CONF_READING_DIRECTION: "ltr",
             am_const.CONF_FIT_MODE: "contain",
             am_const.CONF_PRELOAD_PAGES: 2,
@@ -395,12 +396,14 @@ async def test_yaml_import_and_options_and_reconfigure_flows(
         {
             am_const.CONF_NAME: "Pro Reader",
             am_const.CONF_SORT_ORDER: am_const.SORT_NATURAL_DESC,
+            am_const.CONF_LIGHTBOX_SCOPE: am_const.LIGHTBOX_SCOPE_ALL,
             am_const.CONF_READING_DIRECTION: am_const.READING_RTL,
             am_const.CONF_FIT_MODE: am_const.FIT_WIDTH,
             am_const.CONF_SHOW_HIDDEN: True,
         }
     )
     assert disp["type"] == "create_entry"
+    assert disp["data"][am_const.CONF_LIGHTBOX_SCOPE] == "all"
     assert entry.title == "Pro Reader"
 
     # 5) performance_settings

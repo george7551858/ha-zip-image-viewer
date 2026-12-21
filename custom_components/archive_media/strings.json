@@ -120,6 +120,7 @@
         "data": {
           "name": "Display name",
           "sort_order": "Folder & archive sort order",
+          "lightbox_scope": "Lightbox reader scope",
           "default_reading_direction": "Default reading direction",
           "default_fit_mode": "Default image fit mode",
           "show_hidden_files": "Show hidden files (dotfiles)"
@@ -127,6 +128,7 @@
         "data_description": {
           "name": "Name shown in Home Assistant Media Browser.",
           "sort_order": "Pages inside archives always keep natural ascending order.",
+          "lightbox_scope": "Choose where the enhanced lightbox reader is enabled in Media Browser.",
           "default_reading_direction": "Default direction when opening the lightbox without a local override.",
           "default_fit_mode": "Default image scaling mode when opening the lightbox.",
           "show_hidden_files": "Include files and folders starting with a dot."
@@ -164,6 +166,13 @@
     }
   },
   "selector": {
+    "lightbox_scope": {
+      "options": {
+        "archive_media": "Configured folders (Archive Media only)",
+        "all": "All (including other media folders)",
+        "disabled": "Disabled"
+      }
+    },
     "sort_order": {
       "options": {
         "natural_asc": "Name (natural ascending, A→Z)",

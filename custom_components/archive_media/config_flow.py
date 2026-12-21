@@ -38,6 +38,7 @@ from .const import (
     CONF_FOLDER_ID,
     CONF_FOLDERS,
     CONF_LABEL,
+    CONF_LIGHTBOX_SCOPE,
     CONF_NAME,
     CONF_PATH,
     CONF_PRELOAD_PAGES,
@@ -52,6 +53,7 @@ from .const import (
     DEFAULT_COVER_MAX_SUBDIRS,
     DEFAULT_ENABLE_THUMBNAILS,
     DEFAULT_FIT_MODE,
+    DEFAULT_LIGHTBOX_SCOPE,
     DEFAULT_NAME,
     DEFAULT_PRELOAD_PAGES,
     DEFAULT_READING_DIRECTION,
@@ -61,6 +63,7 @@ from .const import (
     DEFAULT_THUMBNAIL_SIZE,
     DOMAIN,
     FIT_MODES,
+    LIGHTBOX_SCOPES,
     READING_DIRECTIONS,
     SORT_ORDERS,
 )
@@ -108,6 +111,7 @@ def _default_options_payload(name: str, folders: dict[str, dict[str, Any]]) -> d
         CONF_NAME: name,
         CONF_FOLDERS: copy.deepcopy(folders),
         CONF_SORT_ORDER: DEFAULT_SORT_ORDER,
+        CONF_LIGHTBOX_SCOPE: DEFAULT_LIGHTBOX_SCOPE,
         CONF_READING_DIRECTION: DEFAULT_READING_DIRECTION,
         CONF_FIT_MODE: DEFAULT_FIT_MODE,
         CONF_SHOW_HIDDEN: DEFAULT_SHOW_HIDDEN,
@@ -129,6 +133,7 @@ def _merge_entry_settings(config_entry: ConfigEntry) -> dict[str, Any]:
         fallback_root=merged.get(CONF_ROOT_DIR),
     )
     merged.setdefault(CONF_SORT_ORDER, DEFAULT_SORT_ORDER)
+    merged.setdefault(CONF_LIGHTBOX_SCOPE, DEFAULT_LIGHTBOX_SCOPE)
     merged.setdefault(CONF_READING_DIRECTION, DEFAULT_READING_DIRECTION)
     merged.setdefault(CONF_FIT_MODE, DEFAULT_FIT_MODE)
     merged.setdefault(CONF_SHOW_HIDDEN, DEFAULT_SHOW_HIDDEN)
@@ -369,6 +374,15 @@ class ArchiveMediaConfigFlow(ConfigFlow, domain=DOMAIN):
                     SelectSelectorConfig(
                         options=list(SORT_ORDERS),
                         translation_key="sort_order",
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Required(
+                    CONF_LIGHTBOX_SCOPE, default=merged[CONF_LIGHTBOX_SCOPE]
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(LIGHTBOX_SCOPES),
+                        translation_key="lightbox_scope",
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),
@@ -644,6 +658,9 @@ class ArchiveMediaOptionsFlow(OptionsFlowWithReload):
             merged[CONF_SORT_ORDER] = str(
                 user_input.get(CONF_SORT_ORDER, DEFAULT_SORT_ORDER)
             )
+            merged[CONF_LIGHTBOX_SCOPE] = str(
+                user_input.get(CONF_LIGHTBOX_SCOPE, DEFAULT_LIGHTBOX_SCOPE)
+            )
             merged[CONF_READING_DIRECTION] = str(
                 user_input.get(CONF_READING_DIRECTION, DEFAULT_READING_DIRECTION)
             )
@@ -670,6 +687,15 @@ class ArchiveMediaOptionsFlow(OptionsFlowWithReload):
                     SelectSelectorConfig(
                         options=list(SORT_ORDERS),
                         translation_key="sort_order",
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Required(
+                    CONF_LIGHTBOX_SCOPE, default=merged[CONF_LIGHTBOX_SCOPE]
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(LIGHTBOX_SCOPES),
+                        translation_key="lightbox_scope",
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),

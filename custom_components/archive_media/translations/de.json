@@ -120,6 +120,7 @@
         "data": {
           "name": "Anzeigename",
           "sort_order": "Ordner- & Archiv-Sortierung",
+          "lightbox_scope": "Anwendungsbereich der Lightbox",
           "default_reading_direction": "Standard-Leserichtung",
           "default_fit_mode": "Standard-Anpassungsmodus",
           "show_hidden_files": "Versteckte Dateien anzeigen (Dotfiles)"
@@ -127,6 +128,7 @@
         "data_description": {
           "name": "Name im Home Assistant Medienbrowser.",
           "sort_order": "Seiten innerhalb von Archiven bleiben immer natürlich aufsteigend sortiert.",
+          "lightbox_scope": "Wähle aus, wo die erweiterte Lightbox im Medienbrowser aktiviert wird.",
           "default_reading_direction": "Standardrichtung ohne lokale Browser-Überschreibung.",
           "default_fit_mode": "Standard-Skalierung beim Öffnen der Lightbox.",
           "show_hidden_files": "Dateien und Ordner einbeziehen, die mit einem Punkt beginnen."
@@ -164,6 +166,13 @@
     }
   },
   "selector": {
+    "lightbox_scope": {
+      "options": {
+        "archive_media": "Konfigurierte Ordner (nur diese Integration)",
+        "all": "Alle (einschließlich anderer Medienordner)",
+        "disabled": "Nicht verwenden"
+      }
+    },
     "sort_order": {
       "options": {
         "natural_asc": "Name (natürlich aufsteigend, A→Z)",
