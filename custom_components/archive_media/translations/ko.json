@@ -20,6 +20,14 @@
           "show_in_root": "Archive Media 최상위 목록에 이 폴더를 직접 표시합니다."
         }
       },
+      "missing_rar_tool": {
+        "title": "RAR/CBR 압축 해제 도구가 감지되지 않음",
+        "description": "이 호스트에서 RAR 압축 해제 도구(`unrar`, `unar`, `7z` 또는 `7zz`)를 찾을 수 없습니다.\n\n• **ZIP / CBZ / TAR / CBT** 및 일반 이미지 폴더는 바로 사용할 수 있습니다.\n• **RAR / CBR** 파일을 보려면 도구를 먼저 설치(예: macOS `brew install unar`, Debian/Ubuntu `apt install unar`)한 뒤 '다시 확인'을 누르거나 RAR/CBR 지원 없이 계속하세요.",
+        "menu_options": {
+          "recheck_rar_tool": "압축 해제 도구 다시 확인",
+          "continue_without_rar": "RAR/CBR 지원 없이 계속"
+        }
+      },
       "reconfigure": {
         "title": "Archive Media 재구성",
         "description": "기본 표시 이름과 읽기 환경설정을 업데이트합니다.",
@@ -49,7 +57,7 @@
     "step": {
       "init": {
         "title": "Archive Media 구성",
-        "description": "구성된 폴더 ({folder_count}개):\n{folder_list}\n\n아래에서 작업을 선택하세요:",
+        "description": "구성된 폴더 ({folder_count}개):\n{folder_list}\n\n감지된 RAR/CBR 도구: `{rar_tool}`\n\n아래에서 작업을 선택하세요:",
         "menu_options": {
           "add_folder": "미디어 폴더 추가",
           "edit_folder": "미디어 폴더 편집",

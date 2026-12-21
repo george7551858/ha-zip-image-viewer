@@ -64,7 +64,11 @@ from .const import (
     READING_DIRECTIONS,
     SORT_ORDERS,
 )
-from .media_source import normalize_folders_dict
+from .media_source import (
+    detect_rar_tools,
+    get_active_rar_backend,
+    normalize_folders_dict,
+)
 
 
 def _validate_directory_sync(path_str: str) -> str | None:
@@ -178,6 +182,10 @@ class ArchiveMediaConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     MINOR_VERSION = 1
 
+    def __init__(self) -> None:
+        """Initialize the config flow."""
+        self._pending_entry: tuple[str, dict[str, Any], dict[str, Any]] | None = None
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -228,6 +236,10 @@ class ArchiveMediaConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_FOLDERS: copy.deepcopy(folders),
                 }
                 options = _default_options_payload(name, folders)
+                detected_rar = await self.hass.async_add_executor_job(detect_rar_tools)
+                if get_active_rar_backend(detected_rar) is None:
+                    self._pending_entry = (name, data, options)
+                    return await self.async_step_missing_rar_tool()
                 return self.async_create_entry(
                     title=name,
                     data=data,
@@ -262,6 +274,38 @@ class ArchiveMediaConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=schema,
             errors=errors,
         )
+
+    async def async_step_missing_rar_tool(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Warn user during setup when no RAR/CBR extraction binary is installed."""
+        return self.async_show_menu(
+            step_id="missing_rar_tool",
+            menu_options=["recheck_rar_tool", "continue_without_rar"],
+        )
+
+    async def async_step_recheck_rar_tool(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Re-check host for RAR/CBR extraction binaries and finish if found."""
+        if self._pending_entry is None:
+            return await self.async_step_user()
+        detected_rar = await self.hass.async_add_executor_job(detect_rar_tools)
+        if get_active_rar_backend(detected_rar) is not None:
+            name, data, options = self._pending_entry
+            self._pending_entry = None
+            return self.async_create_entry(title=name, data=data, options=options)
+        return await self.async_step_missing_rar_tool()
+
+    async def async_step_continue_without_rar(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Finish setup without RAR/CBR extraction tool (ZIP/CBZ/TAR/CBT still work)."""
+        if self._pending_entry is None:
+            return await self.async_step_user()
+        name, data, options = self._pending_entry
+        self._pending_entry = None
+        return self.async_create_entry(title=name, data=data, options=options)
 
     async def async_step_import(
         self, import_data: dict[str, Any]
@@ -376,6 +420,9 @@ class ArchiveMediaOptionsFlow(OptionsFlowWithReload):
         else:
             folder_lines = "—"
 
+        detected_rar = await self.hass.async_add_executor_job(detect_rar_tools)
+        rar_backend = get_active_rar_backend(detected_rar) or "—"
+
         return self.async_show_menu(
             step_id="init",
             menu_options=[
@@ -388,6 +435,7 @@ class ArchiveMediaOptionsFlow(OptionsFlowWithReload):
             description_placeholders={
                 "folder_count": str(len(folders)),
                 "folder_list": folder_lines,
+                "rar_tool": rar_backend,
             },
         )
 

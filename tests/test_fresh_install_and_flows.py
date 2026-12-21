@@ -88,6 +88,8 @@ async def test_fresh_install_full_lifecycle(
     assert err_missing["errors"] == {am_const.CONF_PATH: "path_not_found"}
 
     # 4. Valid fresh setup (blank folder_id auto-derives "library" from path)
+    # Simulate RAR tool installed on host -> immediate entry creation
+    monkeypatch.setattr(am_cf, "detect_rar_tools", lambda: {"unar": "/opt/homebrew/bin/unar"})
     created = await flow.async_step_user(
         {
             am_const.CONF_NAME: "My Comics",
@@ -190,6 +192,59 @@ async def test_fresh_install_full_lifecycle(
     # 9. Clean unload
     assert await am_init.async_unload_entry(fake_hass, entry) is True
     assert manager.entry_id is None
+
+
+async def test_fresh_install_missing_rar_tool_warning_and_recheck(
+    fake_hass: MagicMock, sample_media_tree: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """When no RAR extractor is installed, setup warns user with recheck & continue options."""
+    flow = am_cf.ArchiveMediaConfigFlow()
+    flow.hass = fake_hass
+    flow.context = {"source": "user"}
+    monkeypatch.setattr(flow, "async_set_unique_id", AsyncMock_noop())
+    monkeypatch.setattr(flow, "_abort_if_unique_id_configured", lambda: None)
+    monkeypatch.setattr(am_cf, "detect_rar_tools", lambda: {"unrar": None, "unar": None, "7z": None, "7zz": None})
+
+    # Submit valid folder -> redirected to missing_rar_tool warning menu
+    res = await flow.async_step_user(
+        {
+            am_const.CONF_NAME: "Fresh Lib",
+            am_const.CONF_FOLDER_ID: "comics",
+            am_const.CONF_PATH: str(sample_media_tree["root"]),
+            am_const.CONF_COVER_DEPTH: 1,
+            am_const.CONF_SHOW_IN_ROOT: True,
+        }
+    )
+    assert res["type"] == "menu"
+    assert res["step_id"] == "missing_rar_tool"
+    assert res["menu_options"] == ["recheck_rar_tool", "continue_without_rar"]
+
+    # Re-check while still missing -> stays on warning menu
+    still_missing = await flow.async_step_recheck_rar_tool()
+    assert still_missing["type"] == "menu"
+    assert still_missing["step_id"] == "missing_rar_tool"
+
+    # Continue without RAR -> creates entry cleanly
+    created_no_rar = await flow.async_step_continue_without_rar()
+    assert created_no_rar["type"] == "create_entry"
+    assert created_no_rar["title"] == "Fresh Lib"
+
+    # Now test re-check succeeding after user installs unar
+    res2 = await flow.async_step_user(
+        {
+            am_const.CONF_NAME: "Fresh Lib 2",
+            am_const.CONF_FOLDER_ID: "comics",
+            am_const.CONF_PATH: str(sample_media_tree["root"]),
+            am_const.CONF_COVER_DEPTH: 1,
+            am_const.CONF_SHOW_IN_ROOT: True,
+        }
+    )
+    assert res2["step_id"] == "missing_rar_tool"
+
+    monkeypatch.setattr(am_cf, "detect_rar_tools", lambda: {"unar": "/usr/bin/unar"})
+    created_after_install = await flow.async_step_recheck_rar_tool()
+    assert created_after_install["type"] == "create_entry"
+    assert created_after_install["title"] == "Fresh Lib 2"
 
 
 async def test_yaml_import_and_options_and_reconfigure_flows(

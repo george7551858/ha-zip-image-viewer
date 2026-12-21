@@ -20,6 +20,14 @@
           "show_in_root": "是否在 Archive Media 根層級直接顯示此資料夾。"
         }
       },
+      "missing_rar_tool": {
+        "title": "未偵測到 RAR/CBR 解壓縮工具",
+        "description": "目前主機上找不到 RAR 解壓縮工具（`unrar`、`unar`、`7z` 或 `7zz`）。\n\n• **ZIP / CBZ / TAR / CBT** 壓縮檔與一般圖片資料夾皆可直接使用。\n• 若需瀏覽 **RAR / CBR** 壓縮檔，請先安裝工具（例如 macOS 執行 `brew install unar`、Debian/Ubuntu 執行 `apt install unar`）後點擊「重新檢查」，或先略過繼續安裝。",
+        "menu_options": {
+          "recheck_rar_tool": "重新檢查解壓縮工具",
+          "continue_without_rar": "繼續安裝（暫不使用 RAR/CBR）"
+        }
+      },
       "reconfigure": {
         "title": "重新設定 Archive Media",
         "description": "更新主要顯示名稱與預設閱讀偏好。",
@@ -49,7 +57,7 @@
     "step": {
       "init": {
         "title": "設定 Archive Media",
-        "description": "目前已設定的資料夾（{folder_count} 個）：\n{folder_list}\n\n請選擇要進行的操作：",
+        "description": "目前已設定的資料夾（{folder_count} 個）：\n{folder_list}\n\n已偵測 RAR/CBR 解壓縮工具：`{rar_tool}`\n\n請選擇要進行的操作：",
         "menu_options": {
           "add_folder": "新增媒體資料夾",
           "edit_folder": "編輯媒體資料夾",

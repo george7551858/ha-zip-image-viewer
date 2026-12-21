@@ -20,6 +20,14 @@
           "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Archive Media anzeigen."
         }
       },
+      "missing_rar_tool": {
+        "title": "Kein RAR/CBR-Entpacktool erkannt",
+        "description": "Auf diesem Host wurde kein RAR-Entpacktool (`unrar`, `unar`, `7z` oder `7zz`) gefunden.\n\n• **ZIP / CBZ / TAR / CBT**-Archive und Bilderordner funktionieren sofort.\n• Für **RAR / CBR**-Archive installiere zuerst ein Tool (z. B. `brew install unar` unter macOS oder `apt install unar` unter Debian/Ubuntu) und klicke auf „Erneut prüfen“, oder fahre ohne RAR/CBR-Unterstützung fort.",
+        "menu_options": {
+          "recheck_rar_tool": "Entpacktools erneut prüfen",
+          "continue_without_rar": "Ohne RAR/CBR-Unterstützung fortfahren"
+        }
+      },
       "reconfigure": {
         "title": "Archive Media neu konfigurieren",
         "description": "Aktualisiere Anzeigenamen und Standard-Leseeinstellungen.",
@@ -49,7 +57,7 @@
     "step": {
       "init": {
         "title": "Archive Media konfigurieren",
-        "description": "Konfigurierte Ordner ({folder_count}):\n{folder_list}\n\nWähle unten eine Aktion:",
+        "description": "Konfigurierte Ordner ({folder_count}):\n{folder_list}\n\nErkanntes RAR/CBR-Tool: `{rar_tool}`\n\nWähle unten eine Aktion:",
         "menu_options": {
           "add_folder": "Medienordner hinzufügen",
           "edit_folder": "Medienordner bearbeiten",

@@ -20,6 +20,14 @@
           "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Archive Media."
         }
       },
+      "missing_rar_tool": {
+        "title": "Herramienta de extracción RAR/CBR no detectada",
+        "description": "No se encontró ninguna herramienta de extracción RAR (`unrar`, `unar`, `7z` o `7zz`) en este equipo.\n\n• Los archivos **ZIP / CBZ / TAR / CBT** y las carpetas de imágenes funcionan de inmediato.\n• Para explorar archivos **RAR / CBR**, instala una herramienta (p. ej. `brew install unar` en macOS o `apt install unar` en Debian/Ubuntu) y pulsa «Volver a comprobar», o continúa sin soporte RAR/CBR.",
+        "menu_options": {
+          "recheck_rar_tool": "Volver a comprobar herramientas",
+          "continue_without_rar": "Continuar sin soporte RAR/CBR"
+        }
+      },
       "reconfigure": {
         "title": "Reconfigurar Archive Media",
         "description": "Actualiza el nombre visible principal y las preferencias de lectura predeterminadas.",
@@ -49,7 +57,7 @@
     "step": {
       "init": {
         "title": "Configurar Archive Media",
-        "description": "Carpetas configuradas ({folder_count}):\n{folder_list}\n\nElige una acción:",
+        "description": "Carpetas configuradas ({folder_count}):\n{folder_list}\n\nHerramienta RAR/CBR detectada: `{rar_tool}`\n\nElige una acción:",
         "menu_options": {
           "add_folder": "Añadir carpeta multimedia",
           "edit_folder": "Editar carpeta multimedia",

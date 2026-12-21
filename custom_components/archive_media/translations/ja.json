@@ -20,6 +20,14 @@
           "show_in_root": "Archive Media のトップレベルにこのフォルダを直接表示します。"
         }
       },
+      "missing_rar_tool": {
+        "title": "RAR/CBR 展開ツールが見つかりません",
+        "description": "このホストに RAR 展開ツール（`unrar`、`unar`、`7z`、または `7zz`）が見つかりませんでした。\n\n• **ZIP / CBZ / TAR / CBT** と通常の画像フォルダはそのまま利用できます。\n• **RAR / CBR** を閲覧するには、ツールをインストール（例：macOS は `brew install unar`、Debian/Ubuntu は `apt install unar`）してから「再確認」を押すか、RAR/CBR なしで続行してください。",
+        "menu_options": {
+          "recheck_rar_tool": "展開ツールを再確認",
+          "continue_without_rar": "RAR/CBR サポートなしで続行"
+        }
+      },
       "reconfigure": {
         "title": "Archive Media の再設定",
         "description": "主な表示名とデフォルトの読み取り設定を更新します。",
@@ -49,7 +57,7 @@
     "step": {
       "init": {
         "title": "Archive Media の設定",
-        "description": "設定済みフォルダ（{folder_count} 件）：\n{folder_list}\n\n以下から操作を選択してください：",
+        "description": "設定済みフォルダ（{folder_count} 件）：\n{folder_list}\n\n検出された RAR/CBR ツール：`{rar_tool}`\n\n以下から操作を選択してください：",
         "menu_options": {
           "add_folder": "メディアフォルダを追加",
           "edit_folder": "メディアフォルダを編集",

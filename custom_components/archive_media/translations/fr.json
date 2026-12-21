@@ -20,6 +20,14 @@
           "show_in_root": "Afficher ce dossier directement au premier niveau d'Archive Media."
         }
       },
+      "missing_rar_tool": {
+        "title": "Outil d'extraction RAR/CBR non détecté",
+        "description": "Aucun outil d'extraction RAR (`unrar`, `unar`, `7z` ou `7zz`) n'a été détecté sur cet hôte.\n\n• Les archives **ZIP / CBZ / TAR / CBT** et dossiers d'images fonctionnent immédiatement.\n• Pour parcourir les archives **RAR / CBR**, installez un outil (ex. `brew install unar` sur macOS ou `apt install unar` sur Debian/Ubuntu) puis cliquez sur « Vérifier à nouveau », ou continuez sans prise en charge RAR/CBR.",
+        "menu_options": {
+          "recheck_rar_tool": "Vérifier à nouveau les outils d'extraction",
+          "continue_without_rar": "Continuer sans prise en charge RAR/CBR"
+        }
+      },
       "reconfigure": {
         "title": "Reconfigurer Archive Media",
         "description": "Mettez à jour le nom d'affichage principal et les préférences de lecture par défaut.",
@@ -49,7 +57,7 @@
     "step": {
       "init": {
         "title": "Configurer Archive Media",
-        "description": "Dossiers configurés ({folder_count}) :\n{folder_list}\n\nChoisissez une action ci-dessous :",
+        "description": "Dossiers configurés ({folder_count}) :\n{folder_list}\n\nOutil RAR/CBR détecté : `{rar_tool}`\n\nChoisissez une action ci-dessous :",
         "menu_options": {
           "add_folder": "Ajouter un dossier média",
           "edit_folder": "Modifier un dossier média",

@@ -20,6 +20,14 @@
           "show_in_root": "Display this folder directly at the top level of Archive Media."
         }
       },
+      "missing_rar_tool": {
+        "title": "RAR/CBR extraction tool not detected",
+        "description": "No RAR extraction tool (`unrar`, `unar`, `7z`, or `7zz`) was found on this host.\n\n• **ZIP / CBZ / TAR / CBT** archives and image folders work out of the box.\n• To browse **RAR / CBR** archives, install an extractor first (e.g. `brew install unar` on macOS or `apt install unar` on Debian/Ubuntu) and click **Re-check**, or continue without RAR/CBR support.",
+        "menu_options": {
+          "recheck_rar_tool": "Re-check extraction tools",
+          "continue_without_rar": "Continue without RAR/CBR support"
+        }
+      },
       "reconfigure": {
         "title": "Reconfigure Archive Media",
         "description": "Update primary display and default reading preferences.",
@@ -49,7 +57,7 @@
     "step": {
       "init": {
         "title": "Configure Archive Media",
-        "description": "Configured folders ({folder_count}):\n{folder_list}\n\nChoose an action below:",
+        "description": "Configured folders ({folder_count}):\n{folder_list}\n\nDetected RAR/CBR extractor: `{rar_tool}`\n\nChoose an action below:",
         "menu_options": {
           "add_folder": "Add media folder",
           "edit_folder": "Edit media folder",
