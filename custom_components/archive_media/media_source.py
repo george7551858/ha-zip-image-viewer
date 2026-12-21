@@ -35,11 +35,21 @@ from homeassistant.components.media_player import (
 from homeassistant.components.media_source.error import Unresolvable
 from homeassistant.components.media_source.models import (
     BrowseMediaSource,
-    MediaImage,
     MediaSource,
     MediaSourceItem,
     PlayMedia,
 )
+
+try:
+    from homeassistant.components.media_source.models import MediaImage
+except ImportError:  # pragma: no cover — fallback for older Home Assistant cores
+
+    @dataclass(slots=True)
+    class MediaImage:  # type: ignore[no-redef]
+        """Fallback MediaImage model for older Home Assistant releases."""
+
+        content: bytes
+        mime_type: str
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 
