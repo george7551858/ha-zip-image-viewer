@@ -1,0 +1,258 @@
+{
+  "title": "Archive Media",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar Archive Media",
+        "description": "Añade tu primera carpeta local con imágenes o archivos comprimidos CBZ/ZIP/CBR/RAR/CBT/TAR.",
+        "data": {
+          "name": "Nombre visible",
+          "folder_id": "ID de carpeta (opcional)",
+          "path": "Ruta de la carpeta",
+          "cover_depth": "Profundidad de búsqueda de portada",
+          "show_in_root": "Mostrar en la lista raíz"
+        },
+        "data_description": {
+          "name": "Nombre mostrado en el explorador multimedia de Home Assistant.",
+          "folder_id": "Identificador estable para los URI media-source. Déjalo vacío para derivarlo del nombre de la carpeta.",
+          "path": "Ruta absoluta del directorio en este equipo.",
+          "cover_depth": "0 desactiva portadas; 1 busca imágenes directas; 2+ explora archivos comprimidos y subcarpetas.",
+          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Archive Media."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar Archive Media",
+        "description": "Actualiza el nombre visible principal y las preferencias de lectura predeterminadas.",
+        "data": {
+          "name": "Nombre visible",
+          "sort_order": "Orden predeterminado de carpetas",
+          "default_reading_direction": "Dirección de lectura predeterminada"
+        },
+        "data_description": {
+          "name": "Nombre mostrado en el explorador multimedia de Home Assistant.",
+          "sort_order": "Orden aplicado a subcarpetas, archivos comprimidos e imágenes sueltas.",
+          "default_reading_direction": "Dirección inicial al pasar página en el visor de imágenes."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Introduce una ruta de directorio absoluta.",
+      "path_not_found": "El directorio especificado no existe o no es accesible.",
+      "invalid_folder_id": "El ID de carpeta no puede contener barras, bytes nulos ni '.' / '..'."
+    },
+    "abort": {
+      "already_configured": "Archive Media ya está configurado. Usa Configurar para gestionar carpetas y opciones.",
+      "reconfigure_successful": "Reconfiguración completada correctamente."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurar Archive Media",
+        "description": "Carpetas configuradas ({folder_count}):\n{folder_list}\n\nElige una acción:",
+        "menu_options": {
+          "add_folder": "Añadir carpeta multimedia",
+          "edit_folder": "Editar carpeta multimedia",
+          "remove_folder": "Eliminar carpeta multimedia",
+          "display_settings": "Ajustes de visualización y lectura",
+          "performance_settings": "Rendimiento y caché"
+        }
+      },
+      "add_folder": {
+        "title": "Añadir carpeta multimedia",
+        "description": "Agrega una nueva carpeta local a Archive Media.",
+        "data": {
+          "folder_id": "ID de carpeta (opcional)",
+          "label": "Etiqueta visible (opcional)",
+          "path": "Ruta de la carpeta",
+          "cover_depth": "Profundidad de búsqueda de portada",
+          "show_in_root": "Mostrar en la lista raíz"
+        },
+        "data_description": {
+          "folder_id": "Identificador único estable. Déjalo vacío para derivarlo del nombre del directorio.",
+          "label": "Nombre legible mostrado en el explorador multimedia.",
+          "path": "Ruta absoluta del directorio en este equipo.",
+          "cover_depth": "0 desactiva portadas; 1 busca imágenes directas; 2+ explora archivos comprimidos y subcarpetas.",
+          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Archive Media."
+        }
+      },
+      "edit_folder": {
+        "title": "Editar carpeta multimedia",
+        "description": "Selecciona la carpeta que deseas modificar.",
+        "data": {
+          "folder_id": "Carpeta"
+        }
+      },
+      "edit_folder_detail": {
+        "title": "Editar detalles de la carpeta",
+        "description": "Editando la carpeta `{folder_id}` (el ID permanece fijo para conservar los URI media-source).",
+        "data": {
+          "label": "Etiqueta visible",
+          "path": "Ruta de la carpeta",
+          "cover_depth": "Profundidad de búsqueda de portada",
+          "show_in_root": "Mostrar en la lista raíz"
+        },
+        "data_description": {
+          "label": "Nombre legible mostrado en el explorador multimedia.",
+          "path": "Ruta absoluta del directorio en este equipo.",
+          "cover_depth": "0 desactiva portadas; 1 busca imágenes directas; 2+ explora archivos comprimidos y subcarpetas.",
+          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Archive Media."
+        }
+      },
+      "remove_folder": {
+        "title": "Eliminar carpeta multimedia",
+        "description": "Selecciona la carpeta que deseas quitar. Los archivos del disco no se eliminarán.",
+        "data": {
+          "folder_id": "Carpeta"
+        }
+      },
+      "display_settings": {
+        "title": "Ajustes de visualización y lectura",
+        "description": "Personaliza el orden de las listas y el comportamiento del visor.",
+        "data": {
+          "name": "Nombre visible",
+          "sort_order": "Orden de carpetas y archivos",
+          "default_reading_direction": "Dirección de lectura predeterminada",
+          "default_fit_mode": "Modo de ajuste predeterminado",
+          "show_hidden_files": "Mostrar archivos ocultos (con punto)"
+        },
+        "data_description": {
+          "name": "Nombre mostrado en el explorador multimedia de Home Assistant.",
+          "sort_order": "Las páginas dentro de archivos comprimidos siempre mantienen orden natural ascendente.",
+          "default_reading_direction": "Dirección aplicada cuando el navegador no tiene una preferencia local.",
+          "default_fit_mode": "Modo de escalado predeterminado al abrir el visor.",
+          "show_hidden_files": "Incluir archivos y carpetas que comienzan con un punto."
+        }
+      },
+      "performance_settings": {
+        "title": "Rendimiento y caché",
+        "description": "Ajusta la generación de miniaturas, la precarga y los límites de caché LRU en memoria.",
+        "data": {
+          "enable_thumbnails": "Activar miniaturas WebP",
+          "thumbnail_size": "Tamaño máximo de miniatura",
+          "preload_pages": "Páginas a precargar",
+          "archive_cache_size": "Tamaño de caché de índices",
+          "cover_max_subdirs": "Máx. subcarpetas para portadas"
+        },
+        "data_description": {
+          "enable_thumbnails": "Genera miniaturas WebP ligeras para desplazarte más rápido. El visor siempre carga el original.",
+          "thumbnail_size": "Ancho o alto máximo de las miniaturas generadas en píxeles.",
+          "preload_pages": "Cantidad de páginas siguientes precargadas en segundo plano.",
+          "archive_cache_size": "Número máximo de listas de archivos comprimidos guardadas en memoria.",
+          "cover_max_subdirs": "Limita las subcarpetas revisadas por nivel al buscar la portada."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Introduce una ruta de directorio absoluta.",
+      "path_not_found": "El directorio especificado no existe o no es accesible.",
+      "invalid_folder_id": "El ID de carpeta no puede contener barras, bytes nulos ni '.' / '..'.",
+      "folder_id_exists": "Ya existe una carpeta con ese ID.",
+      "cannot_remove_last_folder": "Debe permanecer configurada al menos una carpeta multimedia."
+    },
+    "abort": {
+      "no_folders": "No hay carpetas configuradas actualmente.",
+      "cannot_remove_last_folder": "No se puede eliminar la última carpeta multimedia restante."
+    }
+  },
+  "selector": {
+    "sort_order": {
+      "options": {
+        "natural_asc": "Nombre (natural ascendente, A→Z)",
+        "natural_desc": "Nombre (natural descendente, Z→A)",
+        "mtime_desc": "Fecha de modificación (más reciente)",
+        "mtime_asc": "Fecha de modificación (más antigua)"
+      }
+    },
+    "reading_direction": {
+      "options": {
+        "ltr": "Izquierda a derecha (estándar)",
+        "rtl": "Derecha a izquierda (manga)"
+      }
+    },
+    "fit_mode": {
+      "options": {
+        "contain": "Ajustar a pantalla",
+        "fit_width": "Ajustar al ancho (webtoon)",
+        "fit_height": "Ajustar al alto",
+        "original": "Tamaño original (1:1)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "name": "Carpetas accesibles"
+      },
+      "cached_archives": {
+        "name": "Archivos en caché"
+      },
+      "cached_thumbnails": {
+        "name": "Miniaturas en caché"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "Limpiar caché"
+      },
+      "rescan_folders": {
+        "name": "Volver a escanear carpetas"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "name": "Limpiar caché",
+      "description": "Borra todas las cachés de índices de archivos, portadas y miniaturas WebP."
+    },
+    "rescan_folders": {
+      "name": "Volver a escanear carpetas",
+      "description": "Borra las cachés y vuelve a comprobar la accesibilidad de todas las carpetas configuradas."
+    }
+  },
+  "issues": {
+    "folder_not_found": {
+      "title": "Carpeta multimedia no disponible: {folder_id}",
+      "description": "La carpeta configurada `{folder_id}` en `{path}` no existe o no está accesible (por ejemplo, un disco externo desmontado). Monta la unidad o actualiza la ruta en los ajustes y pulsa 'Volver a escanear carpetas'."
+    },
+    "rar_tool_missing": {
+      "title": "Herramienta de extracción RAR no encontrada",
+      "description": "Archive Media encontró un archivo `.cbr` o `.rar`, pero no se halló ninguna herramienta compatible (`unrar`, `unar`, `7z` o `7zz`). Instala una de ellas para explorar archivos RAR/CBR."
+    }
+  },
+  "exceptions": {
+    "unknown_domain": {
+      "message": "Dominio de origen multimedia desconocido."
+    },
+    "invalid_identifier": {
+      "message": "Identificador multimedia no válido."
+    },
+    "path_traversal_denied": {
+      "message": "No se permite el recorrido de rutas."
+    },
+    "path_outside_root": {
+      "message": "La ruta está fuera del directorio raíz permitido."
+    },
+    "unknown_folder": {
+      "message": "Carpeta multimedia desconocida: {folder_id}."
+    },
+    "path_not_found": {
+      "message": "La ruta no existe: {path}."
+    },
+    "folder_not_found": {
+      "message": "La carpeta `{folder_id}` no existe o no es accesible: {path}."
+    },
+    "entry_not_found": {
+      "message": "Imagen no encontrada en el archivo: {entry}."
+    },
+    "unsupported_file_type": {
+      "message": "Tipo de archivo de imagen no compatible."
+    },
+    "not_a_playable_file": {
+      "message": "El elemento seleccionado no es una imagen válida."
+    },
+    "directory_read_error": {
+      "message": "No se pudo leer el directorio: {error}."
+    }
+  }
+}

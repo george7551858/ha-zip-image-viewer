@@ -1,0 +1,258 @@
+{
+  "title": "Archive Media",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Archive Media einrichten",
+        "description": "Füge deinen ersten lokalen Ordner mit Bildern oder CBZ/ZIP/CBR/RAR/CBT/TAR-Archiven hinzu.",
+        "data": {
+          "name": "Anzeigename",
+          "folder_id": "Ordner-ID (optional)",
+          "path": "Ordnerpfad",
+          "cover_depth": "Cover-Scantiefe",
+          "show_in_root": "In der obersten Liste anzeigen"
+        },
+        "data_description": {
+          "name": "Name im Home Assistant Medienbrowser.",
+          "folder_id": "Stabile Kennung für media-source-URIs. Leer lassen, um sie aus dem Ordnernamen abzuleiten.",
+          "path": "Absoluter Dateisystempfad auf diesem Host.",
+          "cover_depth": "0 deaktiviert Cover; 1 prüft nur direkte Bilder; 2+ durchsucht auch Unterarchive und Unterordner.",
+          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Archive Media anzeigen."
+        }
+      },
+      "reconfigure": {
+        "title": "Archive Media neu konfigurieren",
+        "description": "Aktualisiere Anzeigenamen und Standard-Leseeinstellungen.",
+        "data": {
+          "name": "Anzeigename",
+          "sort_order": "Standard-Sortierung",
+          "default_reading_direction": "Standard-Leserichtung"
+        },
+        "data_description": {
+          "name": "Name im Home Assistant Medienbrowser.",
+          "sort_order": "Sortierung für Unterordner, Archive und Einzelbilder.",
+          "default_reading_direction": "Anfängliche Umblätterrichtung in der Bild-Lightbox."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Bitte gib einen absoluten Verzeichnispfad ein.",
+      "path_not_found": "Das angegebene Verzeichnis existiert nicht oder ist nicht erreichbar.",
+      "invalid_folder_id": "Die Ordner-ID darf keine Schrägstriche, Nullbytes oder '.' / '..' enthalten."
+    },
+    "abort": {
+      "already_configured": "Archive Media ist bereits eingerichtet. Nutze Konfigurieren, um Ordner und Optionen zu verwalten.",
+      "reconfigure_successful": "Neukonfiguration erfolgreich abgeschlossen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Archive Media konfigurieren",
+        "description": "Konfigurierte Ordner ({folder_count}):\n{folder_list}\n\nWähle unten eine Aktion:",
+        "menu_options": {
+          "add_folder": "Medienordner hinzufügen",
+          "edit_folder": "Medienordner bearbeiten",
+          "remove_folder": "Medienordner entfernen",
+          "display_settings": "Anzeige- & Leseeinstellungen",
+          "performance_settings": "Leistung & Cache"
+        }
+      },
+      "add_folder": {
+        "title": "Medienordner hinzufügen",
+        "description": "Einen neuen lokalen Ordner in Archive Media einbinden.",
+        "data": {
+          "folder_id": "Ordner-ID (optional)",
+          "label": "Anzeigelabel (optional)",
+          "path": "Ordnerpfad",
+          "cover_depth": "Cover-Scantiefe",
+          "show_in_root": "In der obersten Liste anzeigen"
+        },
+        "data_description": {
+          "folder_id": "Eindeutige stabile Kennung. Leer lassen, um sie vom Ordnernamen abzuleiten.",
+          "label": "Lesbarer Name im Medienbrowser.",
+          "path": "Absoluter Dateisystempfad auf diesem Host.",
+          "cover_depth": "0 deaktiviert Cover; 1 prüft nur direkte Bilder; 2+ durchsucht auch Unterarchive und Unterordner.",
+          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Archive Media anzeigen."
+        }
+      },
+      "edit_folder": {
+        "title": "Medienordner bearbeiten",
+        "description": "Wähle den Ordner, den du ändern möchtest.",
+        "data": {
+          "folder_id": "Ordner"
+        }
+      },
+      "edit_folder_detail": {
+        "title": "Ordnerdetails bearbeiten",
+        "description": "Ordner `{folder_id}` wird bearbeitet (ID bleibt fix, um media-source-URIs zu erhalten).",
+        "data": {
+          "label": "Anzeigelabel",
+          "path": "Ordnerpfad",
+          "cover_depth": "Cover-Scantiefe",
+          "show_in_root": "In der obersten Liste anzeigen"
+        },
+        "data_description": {
+          "label": "Lesbarer Name im Medienbrowser.",
+          "path": "Absoluter Dateisystempfad auf diesem Host.",
+          "cover_depth": "0 deaktiviert Cover; 1 prüft nur direkte Bilder; 2+ durchsucht auch Unterarchive und Unterordner.",
+          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Archive Media anzeigen."
+        }
+      },
+      "remove_folder": {
+        "title": "Medienordner entfernen",
+        "description": "Wähle einen Ordner zum Entfernen. Dateien auf dem Datenträger werden nicht gelöscht.",
+        "data": {
+          "folder_id": "Ordner"
+        }
+      },
+      "display_settings": {
+        "title": "Anzeige- & Leseeinstellungen",
+        "description": "Passe Sortierung und Standardverhalten der Lightbox an.",
+        "data": {
+          "name": "Anzeigename",
+          "sort_order": "Ordner- & Archiv-Sortierung",
+          "default_reading_direction": "Standard-Leserichtung",
+          "default_fit_mode": "Standard-Anpassungsmodus",
+          "show_hidden_files": "Versteckte Dateien anzeigen (Dotfiles)"
+        },
+        "data_description": {
+          "name": "Name im Home Assistant Medienbrowser.",
+          "sort_order": "Seiten innerhalb von Archiven bleiben immer natürlich aufsteigend sortiert.",
+          "default_reading_direction": "Standardrichtung ohne lokale Browser-Überschreibung.",
+          "default_fit_mode": "Standard-Skalierung beim Öffnen der Lightbox.",
+          "show_hidden_files": "Dateien und Ordner einbeziehen, die mit einem Punkt beginnen."
+        }
+      },
+      "performance_settings": {
+        "title": "Leistung & Cache",
+        "description": "Optimiere Vorschaubilder, Vorabladen und LRU-Speicher-Caches.",
+        "data": {
+          "enable_thumbnails": "WebP-Vorschaubilder aktivieren",
+          "thumbnail_size": "Maximale Vorschaubildgröße",
+          "preload_pages": "Vorab zu ladende Seiten",
+          "archive_cache_size": "Archivindex-Cachegröße",
+          "cover_max_subdirs": "Max. Unterordner für Cover-Suche"
+        },
+        "data_description": {
+          "enable_thumbnails": "Erstellt skalierte WebP-Vorschaubilder für schnelleres Scrollen. Die Lightbox lädt immer das Original.",
+          "thumbnail_size": "Maximale Breite oder Höhe generierter Vorschaubilder in Pixeln.",
+          "preload_pages": "Anzahl kommender Seiten, die im Hintergrund vorgeladen werden.",
+          "archive_cache_size": "Maximale Anzahl im Speicher zwischengespeicherter Archivlisten.",
+          "cover_max_subdirs": "Begrenzt geprüfte Unterordner pro Ebene bei der Cover-Suche."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Bitte gib einen absoluten Verzeichnispfad ein.",
+      "path_not_found": "Das angegebene Verzeichnis existiert nicht oder ist nicht erreichbar.",
+      "invalid_folder_id": "Die Ordner-ID darf keine Schrägstriche, Nullbytes oder '.' / '..' enthalten.",
+      "folder_id_exists": "Ein Ordner mit dieser ID existiert bereits.",
+      "cannot_remove_last_folder": "Es muss mindestens ein Medienordner konfiguriert bleiben."
+    },
+    "abort": {
+      "no_folders": "Derzeit sind keine Ordner konfiguriert.",
+      "cannot_remove_last_folder": "Der letzte verbleibende Medienordner kann nicht entfernt werden."
+    }
+  },
+  "selector": {
+    "sort_order": {
+      "options": {
+        "natural_asc": "Name (natürlich aufsteigend, A→Z)",
+        "natural_desc": "Name (natürlich absteigend, Z→A)",
+        "mtime_desc": "Änderungsdatum (neueste zuerst)",
+        "mtime_asc": "Änderungsdatum (älteste zuerst)"
+      }
+    },
+    "reading_direction": {
+      "options": {
+        "ltr": "Links nach rechts (Standard)",
+        "rtl": "Rechts nach links (Manga)"
+      }
+    },
+    "fit_mode": {
+      "options": {
+        "contain": "An Bildschirm anpassen",
+        "fit_width": "An Breite anpassen (Webtoon-Scroll)",
+        "fit_height": "An Höhe anpassen",
+        "original": "Originalgröße (1:1)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "name": "Erreichbare Ordner"
+      },
+      "cached_archives": {
+        "name": "Zwischengespeicherte Archive"
+      },
+      "cached_thumbnails": {
+        "name": "Zwischengespeicherte Vorschaubilder"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "Cache leeren"
+      },
+      "rescan_folders": {
+        "name": "Ordner neu scannen"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "name": "Cache leeren",
+      "description": "Löscht alle zwischengespeicherten Archivlisten, Ordnercover und WebP-Vorschaubilder."
+    },
+    "rescan_folders": {
+      "name": "Ordner neu scannen",
+      "description": "Leert alle Caches und prüft die Erreichbarkeit aller konfigurierten Ordner erneut."
+    }
+  },
+  "issues": {
+    "folder_not_found": {
+      "title": "Medienordner nicht verfügbar: {folder_id}",
+      "description": "Der konfigurierte Ordner `{folder_id}` unter `{path}` existiert nicht oder ist nicht erreichbar (z. B. ein nicht eingehängtes Laufwerk). Hänge das Laufwerk ein oder aktualisiere den Pfad in den Einstellungen und drücke 'Ordner neu scannen'."
+    },
+    "rar_tool_missing": {
+      "title": "RAR-Entpacktool nicht gefunden",
+      "description": "Archive Media hat ein `.cbr`- oder `.rar`-Archiv erkannt, aber kein unterstütztes Tool (`unrar`, `unar`, `7z` oder `7zz`) gefunden. Installiere eines dieser Tools, um RAR/CBR-Archive zu öffnen."
+    }
+  },
+  "exceptions": {
+    "unknown_domain": {
+      "message": "Unbekannte Medienquellen-Domain."
+    },
+    "invalid_identifier": {
+      "message": "Ungültige Medienkennung."
+    },
+    "path_traversal_denied": {
+      "message": "Pfad-Traversal ist nicht erlaubt."
+    },
+    "path_outside_root": {
+      "message": "Pfad liegt außerhalb des erlaubten Stammverzeichnisses."
+    },
+    "unknown_folder": {
+      "message": "Unbekannter Medienordner: {folder_id}."
+    },
+    "path_not_found": {
+      "message": "Pfad existiert nicht: {path}."
+    },
+    "folder_not_found": {
+      "message": "Ordner `{folder_id}` existiert nicht oder ist nicht erreichbar: {path}."
+    },
+    "entry_not_found": {
+      "message": "Bildeintrag im Archiv nicht gefunden: {entry}."
+    },
+    "unsupported_file_type": {
+      "message": "Nicht unterstützter Bilddateityp."
+    },
+    "not_a_playable_file": {
+      "message": "Das ausgewählte Element ist keine abspielbare Bilddatei."
+    },
+    "directory_read_error": {
+      "message": "Verzeichnis konnte nicht gelesen werden: {error}."
+    }
+  }
+}

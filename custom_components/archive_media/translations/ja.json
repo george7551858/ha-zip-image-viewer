@@ -1,0 +1,258 @@
+{
+  "title": "Archive Media",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Archive Media のセットアップ",
+        "description": "画像または CBZ/ZIP/CBR/RAR/CBT/TAR アーカイブを含む最初のローカルフォルダを追加します。",
+        "data": {
+          "name": "表示名",
+          "folder_id": "フォルダ ID（任意）",
+          "path": "フォルダパス",
+          "cover_depth": "カバー画像スキャン深度",
+          "show_in_root": "ルート一覧に表示"
+        },
+        "data_description": {
+          "name": "Home Assistant のメディアブラウザに表示される名前です。",
+          "folder_id": "media-source URI で使用される固定識別子です。空欄の場合はフォルダ名から自動生成されます。",
+          "path": "このホスト上のディレクトリの絶対パスです。",
+          "cover_depth": "0 はカバー無効、1 は直下の画像のみ、2 以上は子アーカイブやサブフォルダも探索します。",
+          "show_in_root": "Archive Media のトップレベルにこのフォルダを直接表示します。"
+        }
+      },
+      "reconfigure": {
+        "title": "Archive Media の再設定",
+        "description": "主な表示名とデフォルトの読み取り設定を更新します。",
+        "data": {
+          "name": "表示名",
+          "sort_order": "デフォルトの並び順",
+          "default_reading_direction": "デフォルトの読み方向"
+        },
+        "data_description": {
+          "name": "Home Assistant のメディアブラウザに表示される名前です。",
+          "sort_order": "サブフォルダ、アーカイブ、単体画像に適用される並び順です。",
+          "default_reading_direction": "画像ライトボックスを開いたときの初期ページ送り方向です。"
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "絶対パスを入力してください。",
+      "path_not_found": "指定されたディレクトリが存在しないか、アクセスできません。",
+      "invalid_folder_id": "フォルダ ID にスラッシュ、ヌルバイト、'.' または '..' は使用できません。"
+    },
+    "abort": {
+      "already_configured": "Archive Media はすでに設定済みです。「設定」からフォルダとオプションを管理してください。",
+      "reconfigure_successful": "再設定が完了しました。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Archive Media の設定",
+        "description": "設定済みフォルダ（{folder_count} 件）：\n{folder_list}\n\n以下から操作を選択してください：",
+        "menu_options": {
+          "add_folder": "メディアフォルダを追加",
+          "edit_folder": "メディアフォルダを編集",
+          "remove_folder": "メディアフォルダを削除",
+          "display_settings": "表示・読み取り設定",
+          "performance_settings": "パフォーマンス・キャッシュ設定"
+        }
+      },
+      "add_folder": {
+        "title": "メディアフォルダを追加",
+        "description": "新しいローカルフォルダを Archive Media に追加します。",
+        "data": {
+          "folder_id": "フォルダ ID（任意）",
+          "label": "表示ラベル（任意）",
+          "path": "フォルダパス",
+          "cover_depth": "カバー画像スキャン深度",
+          "show_in_root": "ルート一覧に表示"
+        },
+        "data_description": {
+          "folder_id": "一意の固定識別子です。空欄の場合はディレクトリ名から生成されます。",
+          "label": "メディアブラウザに表示される分かりやすい名前です。",
+          "path": "このホスト上のディレクトリの絶対パスです。",
+          "cover_depth": "0 はカバー無効、1 は直下の画像のみ、2 以上は子アーカイブやサブフォルダも探索します。",
+          "show_in_root": "Archive Media のトップレベルにこのフォルダを直接表示します。"
+        }
+      },
+      "edit_folder": {
+        "title": "メディアフォルダを編集",
+        "description": "変更するフォルダを選択してください。",
+        "data": {
+          "folder_id": "フォルダ"
+        }
+      },
+      "edit_folder_detail": {
+        "title": "フォルダ詳細を編集",
+        "description": "フォルダ `{folder_id}` を編集中（media-source URI を維持するため ID は固定です）。",
+        "data": {
+          "label": "表示ラベル",
+          "path": "フォルダパス",
+          "cover_depth": "カバー画像スキャン深度",
+          "show_in_root": "ルート一覧に表示"
+        },
+        "data_description": {
+          "label": "メディアブラウザに表示される分かりやすい名前です。",
+          "path": "このホスト上のディレクトリの絶対パスです。",
+          "cover_depth": "0 はカバー無効、1 は直下の画像のみ、2 以上は子アーカイブやサブフォルダも探索します。",
+          "show_in_root": "Archive Media のトップレベルにこのフォルダを直接表示します。"
+        }
+      },
+      "remove_folder": {
+        "title": "メディアフォルダを削除",
+        "description": "削除する設定済みフォルダを選択してください。ディスク上のファイルは削除されません。",
+        "data": {
+          "folder_id": "フォルダ"
+        }
+      },
+      "display_settings": {
+        "title": "表示・読み取り設定",
+        "description": "一覧の並び順とライトボックスの既定動作をカスタマイズします。",
+        "data": {
+          "name": "表示名",
+          "sort_order": "フォルダとアーカイブの並び順",
+          "default_reading_direction": "デフォルトの読み方向",
+          "default_fit_mode": "デフォルトの画像フィットモード",
+          "show_hidden_files": "隠しファイルを表示（ドット始まり）"
+        },
+        "data_description": {
+          "name": "Home Assistant のメディアブラウザに表示される名前です。",
+          "sort_order": "アーカイブ内のページは常に自然昇順で表示されます。",
+          "default_reading_direction": "ローカルの上書き設定がない場合に適用される読み方向です。",
+          "default_fit_mode": "ライトボックスを開いたときの既定の拡大縮小モードです。",
+          "show_hidden_files": "`.` で始まるファイルやフォルダを含めます。"
+        }
+      },
+      "performance_settings": {
+        "title": "パフォーマンス・キャッシュ設定",
+        "description": "サムネイル生成、先読みページ数、メモリ内 LRU キャッシュを調整します。",
+        "data": {
+          "enable_thumbnails": "WebP サムネイルを有効にする",
+          "thumbnail_size": "サムネイル最大サイズ",
+          "preload_pages": "先読みするページ数",
+          "archive_cache_size": "アーカイブ索引キャッシュ上限",
+          "cover_max_subdirs": "カバー探索サブフォルダ上限"
+        },
+        "data_description": {
+          "enable_thumbnails": "メディアブラウザ用に軽量な WebP サムネイルを生成します。ライトボックスでは常に原画を表示します。",
+          "thumbnail_size": "生成されるサムネイルの幅または高さの最大ピクセル数です。",
+          "preload_pages": "ライトボックスがバックグラウンドで先読みするページ数です。",
+          "archive_cache_size": "メモリにキャッシュするアーカイブ一覧の最大件数です。",
+          "cover_max_subdirs": "フォルダカバー探索時に各階層で確認するサブフォルダの最大数です。"
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "絶対パスを入力してください。",
+      "path_not_found": "指定されたディレクトリが存在しないか、アクセスできません。",
+      "invalid_folder_id": "フォルダ ID にスラッシュ、ヌルバイト、'.' または '..' は使用できません。",
+      "folder_id_exists": "このフォルダ ID はすでに存在します。",
+      "cannot_remove_last_folder": "少なくとも 1 つのメディアフォルダを残す必要があります。"
+    },
+    "abort": {
+      "no_folders": "設定済みのフォルダがありません。",
+      "cannot_remove_last_folder": "最後のメディアフォルダは削除できません。"
+    }
+  },
+  "selector": {
+    "sort_order": {
+      "options": {
+        "natural_asc": "名前（自然昇順、A→Z）",
+        "natural_desc": "名前（自然降順、Z→A）",
+        "mtime_desc": "更新日時（新しい順）",
+        "mtime_asc": "更新日時（古い順）"
+      }
+    },
+    "reading_direction": {
+      "options": {
+        "ltr": "左から右（標準）",
+        "rtl": "右から左（漫画）"
+      }
+    },
+    "fit_mode": {
+      "options": {
+        "contain": "画面に合わせる",
+        "fit_width": "幅に合わせる（縦スクロール）",
+        "fit_height": "高さに合わせる",
+        "original": "原寸サイズ（1:1）"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "name": "アクセス可能フォルダ数"
+      },
+      "cached_archives": {
+        "name": "キャッシュ済みアーカイブ数"
+      },
+      "cached_thumbnails": {
+        "name": "キャッシュ済みサムネイル数"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "キャッシュをクリア"
+      },
+      "rescan_folders": {
+        "name": "フォルダを再スキャン"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "name": "キャッシュをクリア",
+      "description": "すべてのアーカイブ一覧、フォルダカバー、WebP サムネイルのキャッシュを削除します。"
+    },
+    "rescan_folders": {
+      "name": "フォルダを再スキャン",
+      "description": "キャッシュをクリアし、設定済みフォルダのアクセス状態を再確認します。"
+    }
+  },
+  "issues": {
+    "folder_not_found": {
+      "title": "メディアフォルダが利用できません: {folder_id}",
+      "description": "設定されたフォルダ `{folder_id}`（`{path}`）が存在しないかアクセスできません（例：外付けドライブが未マウント）。ドライブをマウントするか Archive Media の設定でパスを更新し、「フォルダを再スキャン」を押してください。"
+    },
+    "rar_tool_missing": {
+      "title": "RAR 展開ツールが見つかりません",
+      "description": "`.cbr` または `.rar` アーカイブが検出されましたが、対応ツール（`unrar`、`unar`、`7z`、`7zz`）がホストに見つかりません。RAR/CBR を閲覧するにはいずれかをインストールしてください。"
+    }
+  },
+  "exceptions": {
+    "unknown_domain": {
+      "message": "不明なメディアソースドメインです。"
+    },
+    "invalid_identifier": {
+      "message": "無効なメディア識別子です。"
+    },
+    "path_traversal_denied": {
+      "message": "パストラバーサルは許可されていません。"
+    },
+    "path_outside_root": {
+      "message": "パスが許可されたルートディレクトリの外にあります。"
+    },
+    "unknown_folder": {
+      "message": "不明なメディアフォルダです: {folder_id}。"
+    },
+    "path_not_found": {
+      "message": "パスが存在しません: {path}。"
+    },
+    "folder_not_found": {
+      "message": "フォルダ `{folder_id}` が存在しないかアクセスできません: {path}。"
+    },
+    "entry_not_found": {
+      "message": "アーカイブ内に画像が見つかりません: {entry}。"
+    },
+    "unsupported_file_type": {
+      "message": "サポートされていない画像形式です。"
+    },
+    "not_a_playable_file": {
+      "message": "選択された項目は再生可能な画像ファイルではありません。"
+    },
+    "directory_read_error": {
+      "message": "ディレクトリを読み取れませんでした: {error}。"
+    }
+  }
+}

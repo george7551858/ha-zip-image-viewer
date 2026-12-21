@@ -1,0 +1,15 @@
+{
+  "domain": "archive_media",
+  "name": "Archive Media",
+  "version": "1.0.0",
+  "config_flow": true,
+  "single_config_entry": true,
+  "integration_type": "service",
+  "documentation": "https://github.com/george7551858/ha-archive-media",
+  "issue_tracker": "https://github.com/george7551858/ha-archive-media/issues",
+  "dependencies": ["frontend", "http", "media_source"],
+  "requirements": ["rarfile>=4.2"],
+  "codeowners": ["@george7551858"],
+  "iot_class": "local_polling",
+  "loggers": ["custom_components.archive_media", "rarfile"]
+}

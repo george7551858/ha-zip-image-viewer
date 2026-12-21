@@ -1,0 +1,258 @@
+{
+  "title": "Archive Media",
+  "config": {
+    "step": {
+      "user": {
+        "title": "設定 Archive Media",
+        "description": "新增第一個包含圖片或 CBZ/ZIP/CBR/RAR/CBT/TAR 壓縮檔的本地資料夾。",
+        "data": {
+          "name": "顯示名稱",
+          "folder_id": "資料夾 ID（選填）",
+          "path": "資料夾路徑",
+          "cover_depth": "資料夾封面掃描深度",
+          "show_in_root": "顯示於根目錄"
+        },
+        "data_description": {
+          "name": "在 Home Assistant 媒體瀏覽器中顯示的名稱。",
+          "folder_id": "用於 media-source URI 的穩定識別碼，留白則自動以資料夾名稱建立。",
+          "path": "主機上該資料夾的絕對路徑。",
+          "cover_depth": "0 為停用資料夾封面；1 為僅掃描直接圖片；2 以上會往子壓縮檔或子資料夾探測。",
+          "show_in_root": "是否在 Archive Media 根層級直接顯示此資料夾。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新設定 Archive Media",
+        "description": "更新主要顯示名稱與預設閱讀偏好。",
+        "data": {
+          "name": "顯示名稱",
+          "sort_order": "預設資料夾排序方式",
+          "default_reading_direction": "預設閱讀方向"
+        },
+        "data_description": {
+          "name": "在 Home Assistant 媒體瀏覽器中顯示的名稱。",
+          "sort_order": "套用至子資料夾、壓縮檔與單張圖片的排序方式。",
+          "default_reading_direction": "開啟圖片燈箱時的預設翻頁方向。"
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "請輸入絕對路徑。",
+      "path_not_found": "指定的資料夾不存在或無法存取。",
+      "invalid_folder_id": "資料夾 ID 不可包含斜線、空字元或 '.' / '..'。"
+    },
+    "abort": {
+      "already_configured": "Archive Media 已經設定完成，請使用「設定」來管理資料夾與選項。",
+      "reconfigure_successful": "重新設定已成功套用。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "設定 Archive Media",
+        "description": "目前已設定的資料夾（{folder_count} 個）：\n{folder_list}\n\n請選擇要進行的操作：",
+        "menu_options": {
+          "add_folder": "新增媒體資料夾",
+          "edit_folder": "編輯媒體資料夾",
+          "remove_folder": "移除媒體資料夾",
+          "display_settings": "顯示與閱讀設定",
+          "performance_settings": "效能與快取設定"
+        }
+      },
+      "add_folder": {
+        "title": "新增媒體資料夾",
+        "description": "將新的本地資料夾加入 Archive Media。",
+        "data": {
+          "folder_id": "資料夾 ID（選填）",
+          "label": "顯示標籤（選填）",
+          "path": "資料夾路徑",
+          "cover_depth": "資料夾封面掃描深度",
+          "show_in_root": "顯示於根目錄"
+        },
+        "data_description": {
+          "folder_id": "唯一的穩定識別碼，留白則自動以資料夾名稱建立。",
+          "label": "在媒體瀏覽器中顯示的易讀名稱。",
+          "path": "主機上該資料夾的絕對路徑。",
+          "cover_depth": "0 為停用資料夾封面；1 為僅掃描直接圖片；2 以上會往子壓縮檔或子資料夾探測。",
+          "show_in_root": "是否在 Archive Media 根層級直接顯示此資料夾。"
+        }
+      },
+      "edit_folder": {
+        "title": "編輯媒體資料夾",
+        "description": "選擇要修改的資料夾。",
+        "data": {
+          "folder_id": "資料夾"
+        }
+      },
+      "edit_folder_detail": {
+        "title": "編輯資料夾詳細設定",
+        "description": "正在編輯資料夾 `{folder_id}`（ID 會保持固定以維持既有 media-source URI 有效）。",
+        "data": {
+          "label": "顯示標籤",
+          "path": "資料夾路徑",
+          "cover_depth": "資料夾封面掃描深度",
+          "show_in_root": "顯示於根目錄"
+        },
+        "data_description": {
+          "label": "在媒體瀏覽器中顯示的易讀名稱。",
+          "path": "主機上該資料夾的絕對路徑。",
+          "cover_depth": "0 為停用資料夾封面；1 為僅掃描直接圖片；2 以上會往子壓縮檔或子資料夾探測。",
+          "show_in_root": "是否在 Archive Media 根層級直接顯示此資料夾。"
+        }
+      },
+      "remove_folder": {
+        "title": "移除媒體資料夾",
+        "description": "選擇要移除的資料夾（不會刪除磁碟上的實際檔案）。",
+        "data": {
+          "folder_id": "資料夾"
+        }
+      },
+      "display_settings": {
+        "title": "顯示與閱讀設定",
+        "description": "自訂清單排序與燈箱閱讀器的預設行為。",
+        "data": {
+          "name": "顯示名稱",
+          "sort_order": "資料夾與壓縮檔排序方式",
+          "default_reading_direction": "預設閱讀方向",
+          "default_fit_mode": "預設圖片貼合模式",
+          "show_hidden_files": "顯示隱藏檔案（點號開頭）"
+        },
+        "data_description": {
+          "name": "在 Home Assistant 媒體瀏覽器中顯示的名稱。",
+          "sort_order": "壓縮檔內的頁面永遠維持自然升冪排序以符合閱讀順序。",
+          "default_reading_direction": "瀏覽器尚未自行切換方向時所套用的預設翻頁方向。",
+          "default_fit_mode": "開啟燈箱時的預設圖片縮放貼合模式。",
+          "show_hidden_files": "是否顯示以 `.` 開頭的檔案或資料夾。"
+        }
+      },
+      "performance_settings": {
+        "title": "效能與快取設定",
+        "description": "調整縮圖產生、預載頁數與記憶體 LRU 快取上限。",
+        "data": {
+          "enable_thumbnails": "啟用 WebP 縮圖",
+          "thumbnail_size": "縮圖最大邊長",
+          "preload_pages": "預先載入頁數",
+          "archive_cache_size": "壓縮檔索引快取上限",
+          "cover_max_subdirs": "封面掃描最多子資料夾數"
+        },
+        "data_description": {
+          "enable_thumbnails": "為媒體瀏覽器產生輕量 WebP 縮圖以加速滑動；燈箱永遠載入完整原圖。",
+          "thumbnail_size": "縮圖寬或高的最大像素尺寸。",
+          "preload_pages": "燈箱在背景提前預載的後續頁數。",
+          "archive_cache_size": "記憶體中最多快取的壓縮檔目錄清單數量。",
+          "cover_max_subdirs": "尋找資料夾封面時每層最多檢查的子資料夾數量。"
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "請輸入絕對路徑。",
+      "path_not_found": "指定的資料夾不存在或無法存取。",
+      "invalid_folder_id": "資料夾 ID 不可包含斜線、空字元或 '.' / '..'。",
+      "folder_id_exists": "此資料夾 ID 已經存在。",
+      "cannot_remove_last_folder": "至少必須保留一個媒體資料夾。"
+    },
+    "abort": {
+      "no_folders": "目前沒有已設定的資料夾。",
+      "cannot_remove_last_folder": "無法移除最後一個媒體資料夾。"
+    }
+  },
+  "selector": {
+    "sort_order": {
+      "options": {
+        "natural_asc": "名稱（自然升冪，A→Z）",
+        "natural_desc": "名稱（自然降冪，Z→A）",
+        "mtime_desc": "修改時間（最新優先）",
+        "mtime_asc": "修改時間（最舊優先）"
+      }
+    },
+    "reading_direction": {
+      "options": {
+        "ltr": "由左到右（一般）",
+        "rtl": "由右到左（漫畫）"
+      }
+    },
+    "fit_mode": {
+      "options": {
+        "contain": "符合螢幕",
+        "fit_width": "符合寬度（長條捲動）",
+        "fit_height": "符合高度",
+        "original": "原始尺寸（1:1）"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "name": "可存取資料夾數"
+      },
+      "cached_archives": {
+        "name": "已快取壓縮檔數"
+      },
+      "cached_thumbnails": {
+        "name": "已快取縮圖數"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "清除快取"
+      },
+      "rescan_folders": {
+        "name": "重新掃描資料夾"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "name": "清除快取",
+      "description": "清除所有壓縮檔索引、資料夾封面與 WebP 縮圖快取。"
+    },
+    "rescan_folders": {
+      "name": "重新掃描資料夾",
+      "description": "清除快取並重新驗證所有已設定資料夾的存取狀態。"
+    }
+  },
+  "issues": {
+    "folder_not_found": {
+      "title": "無法存取媒體資料夾：{folder_id}",
+      "description": "已設定的資料夾 `{folder_id}`（路徑 `{path}`）不存在或目前無法存取（例如外接硬碟未掛載）。請掛載磁碟或在 Archive Media 設定中更新路徑，然後點擊「重新掃描資料夾」。"
+    },
+    "rar_tool_missing": {
+      "title": "找不到 RAR 解壓縮工具",
+      "description": "Archive Media 偵測到 `.cbr` 或 `.rar` 壓縮檔，但系統上找不到支援的解壓縮工具（`unrar`、`unar`、`7z` 或 `7zz`）。請安裝上述任一工具以瀏覽 RAR/CBR 壓縮檔。"
+    }
+  },
+  "exceptions": {
+    "unknown_domain": {
+      "message": "未知的媒體來源網域。"
+    },
+    "invalid_identifier": {
+      "message": "無效的媒體識別碼。"
+    },
+    "path_traversal_denied": {
+      "message": "不允許跨目錄路徑存取。"
+    },
+    "path_outside_root": {
+      "message": "路徑超出允許的根目錄範圍。"
+    },
+    "unknown_folder": {
+      "message": "未知的媒體資料夾：{folder_id}。"
+    },
+    "path_not_found": {
+      "message": "路徑不存在：{path}。"
+    },
+    "folder_not_found": {
+      "message": "資料夾 `{folder_id}` 不存在或無法存取：{path}。"
+    },
+    "entry_not_found": {
+      "message": "壓縮檔中找不到圖片：{entry}。"
+    },
+    "unsupported_file_type": {
+      "message": "不支援的圖片檔案格式。"
+    },
+    "not_a_playable_file": {
+      "message": "選取的項目不是可檢視的圖片檔案。"
+    },
+    "directory_read_error": {
+      "message": "無法讀取資料夾：{error}。"
+    }
+  }
+}

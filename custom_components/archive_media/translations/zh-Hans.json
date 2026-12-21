@@ -1,0 +1,258 @@
+{
+  "title": "Archive Media",
+  "config": {
+    "step": {
+      "user": {
+        "title": "设置 Archive Media",
+        "description": "添加第一个包含图片或 CBZ/ZIP/CBR/RAR/CBT/TAR 压缩包的本地文件夹。",
+        "data": {
+          "name": "显示名称",
+          "folder_id": "文件夹 ID（可选）",
+          "path": "文件夹路径",
+          "cover_depth": "文件夹封面扫描深度",
+          "show_in_root": "显示在根目录"
+        },
+        "data_description": {
+          "name": "在 Home Assistant 媒体浏览器中显示的名称。",
+          "folder_id": "用于 media-source URI 的稳定标识符，留空则自动使用文件夹名称。",
+          "path": "主机上该文件夹的绝对路径。",
+          "cover_depth": "0 禁用文件夹封面；1 仅扫描直接图片；2 及以上会探测子压缩包或子文件夹。",
+          "show_in_root": "是否在 Archive Media 顶层直接显示此文件夹。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新配置 Archive Media",
+        "description": "更新主要显示名称与默认阅读偏好。",
+        "data": {
+          "name": "显示名称",
+          "sort_order": "默认文件夹排序方式",
+          "default_reading_direction": "默认阅读方向"
+        },
+        "data_description": {
+          "name": "在 Home Assistant 媒体浏览器中显示的名称。",
+          "sort_order": "应用于子文件夹、压缩包与单张图片的排序方式。",
+          "default_reading_direction": "打开图片灯箱时的默认翻页方向。"
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "请输入绝对路径。",
+      "path_not_found": "指定的文件夹不存在或无法访问。",
+      "invalid_folder_id": "文件夹 ID 不能包含斜杠、空字符或 '.' / '..'。"
+    },
+    "abort": {
+      "already_configured": "Archive Media 已配置完成，请使用“配置”来管理文件夹与选项。",
+      "reconfigure_successful": "重新配置已成功应用。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "配置 Archive Media",
+        "description": "当前已配置的文件夹（{folder_count} 个）：\n{folder_list}\n\n请选择要执行的操作：",
+        "menu_options": {
+          "add_folder": "添加媒体文件夹",
+          "edit_folder": "编辑媒体文件夹",
+          "remove_folder": "移除媒体文件夹",
+          "display_settings": "显示与阅读设置",
+          "performance_settings": "性能与缓存设置"
+        }
+      },
+      "add_folder": {
+        "title": "添加媒体文件夹",
+        "description": "将新的本地文件夹加入 Archive Media。",
+        "data": {
+          "folder_id": "文件夹 ID（可选）",
+          "label": "显示标签（可选）",
+          "path": "文件夹路径",
+          "cover_depth": "文件夹封面扫描深度",
+          "show_in_root": "显示在根目录"
+        },
+        "data_description": {
+          "folder_id": "唯一的稳定标识符，留空则自动使用文件夹名称。",
+          "label": "在媒体浏览器中显示的易读名称。",
+          "path": "主机上该文件夹的绝对路径。",
+          "cover_depth": "0 禁用文件夹封面；1 仅扫描直接图片；2 及以上会探测子压缩包或子文件夹。",
+          "show_in_root": "是否在 Archive Media 顶层直接显示此文件夹。"
+        }
+      },
+      "edit_folder": {
+        "title": "编辑媒体文件夹",
+        "description": "选择要修改的文件夹。",
+        "data": {
+          "folder_id": "文件夹"
+        }
+      },
+      "edit_folder_detail": {
+        "title": "编辑文件夹详细设置",
+        "description": "正在编辑文件夹 `{folder_id}`（ID 保持不变以保留现有 media-source URI）。",
+        "data": {
+          "label": "显示标签",
+          "path": "文件夹路径",
+          "cover_depth": "文件夹封面扫描深度",
+          "show_in_root": "显示在根目录"
+        },
+        "data_description": {
+          "label": "在媒体浏览器中显示的易读名称。",
+          "path": "主机上该文件夹的绝对路径。",
+          "cover_depth": "0 禁用文件夹封面；1 仅扫描直接图片；2 及以上会探测子压缩包或子文件夹。",
+          "show_in_root": "是否在 Archive Media 顶层直接显示此文件夹。"
+        }
+      },
+      "remove_folder": {
+        "title": "移除媒体文件夹",
+        "description": "选择要移除的文件夹（不会删除磁盘上的实际文件）。",
+        "data": {
+          "folder_id": "文件夹"
+        }
+      },
+      "display_settings": {
+        "title": "显示与阅读设置",
+        "description": "自定义列表排序与灯箱阅读器的默认行为。",
+        "data": {
+          "name": "显示名称",
+          "sort_order": "文件夹与压缩包排序方式",
+          "default_reading_direction": "默认阅读方向",
+          "default_fit_mode": "默认图片适配模式",
+          "show_hidden_files": "显示隐藏文件（点号开头）"
+        },
+        "data_description": {
+          "name": "在 Home Assistant 媒体浏览器中显示的名称。",
+          "sort_order": "压缩包内的页面始终保持自然升序排列以符合阅读顺序。",
+          "default_reading_direction": "浏览器尚未自行切换方向时应用的默认翻页方向。",
+          "default_fit_mode": "打开灯箱时的默认图片缩放适配模式。",
+          "show_hidden_files": "是否显示以 `.` 开头的文件或文件夹。"
+        }
+      },
+      "performance_settings": {
+        "title": "性能与缓存设置",
+        "description": "调整缩略图生成、预加载页数与内存 LRU 缓存上限。",
+        "data": {
+          "enable_thumbnails": "启用 WebP 缩略图",
+          "thumbnail_size": "缩略图最大边长",
+          "preload_pages": "预先加载页数",
+          "archive_cache_size": "压缩包索引缓存上限",
+          "cover_max_subdirs": "封面扫描最多子文件夹数"
+        },
+        "data_description": {
+          "enable_thumbnails": "为媒体浏览器生成轻量 WebP 缩略图以加速滚动；灯箱始终加载完整原图。",
+          "thumbnail_size": "缩略图宽或高的最大像素尺寸。",
+          "preload_pages": "灯箱在后台提前预加载的后续页数。",
+          "archive_cache_size": "内存中最多缓存的压缩包目录列表数量。",
+          "cover_max_subdirs": "查找文件夹封面时每层最多检查的子文件夹数量。"
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "请输入绝对路径。",
+      "path_not_found": "指定的文件夹不存在或无法访问。",
+      "invalid_folder_id": "文件夹 ID 不能包含斜杠、空字符或 '.' / '..'。",
+      "folder_id_exists": "此文件夹 ID 已存在。",
+      "cannot_remove_last_folder": "至少必须保留一个媒体文件夹。"
+    },
+    "abort": {
+      "no_folders": "当前没有已配置的文件夹。",
+      "cannot_remove_last_folder": "无法移除最后一个媒体文件夹。"
+    }
+  },
+  "selector": {
+    "sort_order": {
+      "options": {
+        "natural_asc": "名称（自然升序，A→Z）",
+        "natural_desc": "名称（自然降序，Z→A）",
+        "mtime_desc": "修改时间（最新优先）",
+        "mtime_asc": "修改时间（最旧优先）"
+      }
+    },
+    "reading_direction": {
+      "options": {
+        "ltr": "从左到右（常规）",
+        "rtl": "从右到左（漫画）"
+      }
+    },
+    "fit_mode": {
+      "options": {
+        "contain": "适应屏幕",
+        "fit_width": "适应宽度（条漫滚动）",
+        "fit_height": "适应高度",
+        "original": "原始尺寸（1:1）"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "name": "可访问文件夹数"
+      },
+      "cached_archives": {
+        "name": "已缓存压缩包数"
+      },
+      "cached_thumbnails": {
+        "name": "已缓存缩略图数"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "清除缓存"
+      },
+      "rescan_folders": {
+        "name": "重新扫描文件夹"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "name": "清除缓存",
+      "description": "清除所有压缩包索引、文件夹封面和 WebP 缩略图缓存。"
+    },
+    "rescan_folders": {
+      "name": "重新扫描文件夹",
+      "description": "清除缓存并重新验证所有已配置文件夹的访问状态。"
+    }
+  },
+  "issues": {
+    "folder_not_found": {
+      "title": "无法访问媒体文件夹：{folder_id}",
+      "description": "已配置的文件夹 `{folder_id}`（路径 `{path}`）不存在或当前无法访问（例如外接硬盘未挂载）。请挂载磁盘或在 Archive Media 设置中更新路径，然后点击“重新扫描文件夹”。"
+    },
+    "rar_tool_missing": {
+      "title": "找不到 RAR 解压工具",
+      "description": "Archive Media 检测到 `.cbr` 或 `.rar` 压缩包，但系统上未找到支持的解压工具（`unrar`、`unar`、`7z` 或 `7zz`）。请安装上述任一工具以浏览 RAR/CBR 压缩包。"
+    }
+  },
+  "exceptions": {
+    "unknown_domain": {
+      "message": "未知的媒体来源域。"
+    },
+    "invalid_identifier": {
+      "message": "无效的媒体标识符。"
+    },
+    "path_traversal_denied": {
+      "message": "不允许跨目录路径访问。"
+    },
+    "path_outside_root": {
+      "message": "路径超出允许的根目录范围。"
+    },
+    "unknown_folder": {
+      "message": "未知的媒体文件夹：{folder_id}。"
+    },
+    "path_not_found": {
+      "message": "路径不存在：{path}。"
+    },
+    "folder_not_found": {
+      "message": "文件夹 `{folder_id}` 不存在或无法访问：{path}。"
+    },
+    "entry_not_found": {
+      "message": "压缩包中找不到图片：{entry}。"
+    },
+    "unsupported_file_type": {
+      "message": "不支持的图片文件格式。"
+    },
+    "not_a_playable_file": {
+      "message": "所选项目不是可查看的图片文件。"
+    },
+    "directory_read_error": {
+      "message": "无法读取文件夹：{error}。"
+    }
+  }
+}

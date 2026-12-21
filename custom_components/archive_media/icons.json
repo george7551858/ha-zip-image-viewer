@@ -1,0 +1,31 @@
+{
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "default": "mdi:folder-multiple-image"
+      },
+      "cached_archives": {
+        "default": "mdi:archive-outline"
+      },
+      "cached_thumbnails": {
+        "default": "mdi:image-multiple-outline"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "default": "mdi:cached"
+      },
+      "rescan_folders": {
+        "default": "mdi:folder-refresh-outline"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "service": "mdi:cached"
+    },
+    "rescan_folders": {
+      "service": "mdi:folder-refresh-outline"
+    }
+  }
+}

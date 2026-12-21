@@ -1,0 +1,258 @@
+{
+  "title": "Archive Media",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer Archive Media",
+        "description": "Ajoutez votre premier dossier local contenant des images ou des archives CBZ/ZIP/CBR/RAR/CBT/TAR.",
+        "data": {
+          "name": "Nom d'affichage",
+          "folder_id": "ID du dossier (optionnel)",
+          "path": "Chemin du dossier",
+          "cover_depth": "Profondeur de recherche de couverture",
+          "show_in_root": "Afficher à la racine"
+        },
+        "data_description": {
+          "name": "Nom affiché dans le navigateur multimédia de Home Assistant.",
+          "folder_id": "Identifiant stable pour les URI media-source. Laissez vide pour utiliser le nom du dossier.",
+          "path": "Chemin absolu du répertoire sur cet hôte.",
+          "cover_depth": "0 désactive les couvertures ; 1 parcourt les images directes ; 2+ explore les archives et sous-dossiers.",
+          "show_in_root": "Afficher ce dossier directement au premier niveau d'Archive Media."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurer Archive Media",
+        "description": "Mettez à jour le nom d'affichage principal et les préférences de lecture par défaut.",
+        "data": {
+          "name": "Nom d'affichage",
+          "sort_order": "Tri par défaut des dossiers",
+          "default_reading_direction": "Sens de lecture par défaut"
+        },
+        "data_description": {
+          "name": "Nom affiché dans le navigateur multimédia de Home Assistant.",
+          "sort_order": "Tri appliqué aux sous-dossiers, archives et images isolées.",
+          "default_reading_direction": "Sens initial de changement de page dans la visionneuse."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Veuillez saisir un chemin de répertoire absolu.",
+      "path_not_found": "Le répertoire spécifié n'existe pas ou est inaccessible.",
+      "invalid_folder_id": "L'ID du dossier ne peut pas contenir de barres obliques, d'octets nuls ni '.' / '..'."
+    },
+    "abort": {
+      "already_configured": "Archive Media est déjà configuré. Utilisez Configurer pour gérer les dossiers et les options.",
+      "reconfigure_successful": "Reconfiguration terminée avec succès."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurer Archive Media",
+        "description": "Dossiers configurés ({folder_count}) :\n{folder_list}\n\nChoisissez une action ci-dessous :",
+        "menu_options": {
+          "add_folder": "Ajouter un dossier média",
+          "edit_folder": "Modifier un dossier média",
+          "remove_folder": "Supprimer un dossier média",
+          "display_settings": "Affichage et lecture",
+          "performance_settings": "Performances et cache"
+        }
+      },
+      "add_folder": {
+        "title": "Ajouter un dossier média",
+        "description": "Montez un nouveau dossier local dans Archive Media.",
+        "data": {
+          "folder_id": "ID du dossier (optionnel)",
+          "label": "Libellé d'affichage (optionnel)",
+          "path": "Chemin du dossier",
+          "cover_depth": "Profondeur de recherche de couverture",
+          "show_in_root": "Afficher à la racine"
+        },
+        "data_description": {
+          "folder_id": "Identifiant unique stable. Laissez vide pour dériver du nom du dossier.",
+          "label": "Nom convivial affiché dans le navigateur multimédia.",
+          "path": "Chemin absolu du répertoire sur cet hôte.",
+          "cover_depth": "0 désactive les couvertures ; 1 parcourt les images directes ; 2+ explore les archives et sous-dossiers.",
+          "show_in_root": "Afficher ce dossier directement au premier niveau d'Archive Media."
+        }
+      },
+      "edit_folder": {
+        "title": "Modifier un dossier média",
+        "description": "Sélectionnez le dossier à modifier.",
+        "data": {
+          "folder_id": "Dossier"
+        }
+      },
+      "edit_folder_detail": {
+        "title": "Modifier les détails du dossier",
+        "description": "Modification du dossier `{folder_id}` (l'ID reste fixe pour préserver les URI media-source).",
+        "data": {
+          "label": "Libellé d'affichage",
+          "path": "Chemin du dossier",
+          "cover_depth": "Profondeur de recherche de couverture",
+          "show_in_root": "Afficher à la racine"
+        },
+        "data_description": {
+          "label": "Nom convivial affiché dans le navigateur multimédia.",
+          "path": "Chemin absolu du répertoire sur cet hôte.",
+          "cover_depth": "0 désactive les couvertures ; 1 parcourt les images directes ; 2+ explore les archives et sous-dossiers.",
+          "show_in_root": "Afficher ce dossier directement au premier niveau d'Archive Media."
+        }
+      },
+      "remove_folder": {
+        "title": "Supprimer un dossier média",
+        "description": "Sélectionnez un dossier à retirer. Les fichiers sur le disque ne seront pas supprimés.",
+        "data": {
+          "folder_id": "Dossier"
+        }
+      },
+      "display_settings": {
+        "title": "Affichage et lecture",
+        "description": "Personnalisez le tri des listes et le comportement par défaut de la visionneuse.",
+        "data": {
+          "name": "Nom d'affichage",
+          "sort_order": "Tri des dossiers et archives",
+          "default_reading_direction": "Sens de lecture par défaut",
+          "default_fit_mode": "Mode d'ajustement par défaut",
+          "show_hidden_files": "Afficher les fichiers cachés (points)"
+        },
+        "data_description": {
+          "name": "Nom affiché dans le navigateur multimédia de Home Assistant.",
+          "sort_order": "Les pages à l'intérieur des archives conservent toujours un tri naturel croissant.",
+          "default_reading_direction": "Direction utilisée en l'absence de préférence locale du navigateur.",
+          "default_fit_mode": "Mode de mise à l'échelle par défaut à l'ouverture de la visionneuse.",
+          "show_hidden_files": "Inclure les fichiers et dossiers commençant par un point."
+        }
+      },
+      "performance_settings": {
+        "title": "Performances et cache",
+        "description": "Ajustez la génération de miniatures, le préchargement et les caches LRU en mémoire.",
+        "data": {
+          "enable_thumbnails": "Activer les miniatures WebP",
+          "thumbnail_size": "Taille maximale des miniatures",
+          "preload_pages": "Pages à précharger",
+          "archive_cache_size": "Taille du cache d'index d'archives",
+          "cover_max_subdirs": "Sous-dossiers max. pour les couvertures"
+        },
+        "data_description": {
+          "enable_thumbnails": "Génère des miniatures WebP légères pour un défilement fluide. La visionneuse charge toujours l'original.",
+          "thumbnail_size": "Largeur ou hauteur maximale des miniatures générées en pixels.",
+          "preload_pages": "Nombre de pages suivantes préchargées en arrière-plan.",
+          "archive_cache_size": "Nombre maximal de listes d'archives conservées en mémoire.",
+          "cover_max_subdirs": "Limite les sous-dossiers vérifiés par niveau lors de la recherche de couverture."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Veuillez saisir un chemin de répertoire absolu.",
+      "path_not_found": "Le répertoire spécifié n'existe pas ou est inaccessible.",
+      "invalid_folder_id": "L'ID du dossier ne peut pas contenir de barres obliques, d'octets nuls ni '.' / '..'.",
+      "folder_id_exists": "Un dossier portant cet ID existe déjà.",
+      "cannot_remove_last_folder": "Au moins un dossier média doit rester configuré."
+    },
+    "abort": {
+      "no_folders": "Aucun dossier n'est actuellement configuré.",
+      "cannot_remove_last_folder": "Impossible de supprimer le dernier dossier média restant."
+    }
+  },
+  "selector": {
+    "sort_order": {
+      "options": {
+        "natural_asc": "Nom (ordre naturel croissant, A→Z)",
+        "natural_desc": "Nom (ordre naturel décroissant, Z→A)",
+        "mtime_desc": "Date de modification (plus récent)",
+        "mtime_asc": "Date de modification (plus ancien)"
+      }
+    },
+    "reading_direction": {
+      "options": {
+        "ltr": "De gauche à droite (standard)",
+        "rtl": "De droite à gauche (manga)"
+      }
+    },
+    "fit_mode": {
+      "options": {
+        "contain": "Ajuster à l'écran",
+        "fit_width": "Ajuster à la largeur (défilement webtoon)",
+        "fit_height": "Ajuster à la hauteur",
+        "original": "Taille originale (1:1)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "name": "Dossiers accessibles"
+      },
+      "cached_archives": {
+        "name": "Archives en cache"
+      },
+      "cached_thumbnails": {
+        "name": "Miniatures en cache"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "Vider le cache"
+      },
+      "rescan_folders": {
+        "name": "Réanalyser les dossiers"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "name": "Vider le cache",
+      "description": "Efface tous les caches de listes d'archives, couvertures et miniatures WebP."
+    },
+    "rescan_folders": {
+      "name": "Réanalyser les dossiers",
+      "description": "Vide tous les caches et revérifie l'accessibilité de tous les dossiers configurés."
+    }
+  },
+  "issues": {
+    "folder_not_found": {
+      "title": "Dossier média indisponible : {folder_id}",
+      "description": "Le dossier configuré `{folder_id}` (`{path}`) n'existe pas ou est inaccessible (par exemple, un disque externe non monté). Montez le disque ou modifiez le chemin dans les paramètres, puis cliquez sur « Réanalyser les dossiers »."
+    },
+    "rar_tool_missing": {
+      "title": "Outil d'extraction RAR introuvable",
+      "description": "Archive Media a détecté une archive `.cbr` ou `.rar`, mais aucun outil compatible (`unrar`, `unar`, `7z` ou `7zz`) n'est installé sur l'hôte. Installez l'un de ces outils pour parcourir les archives RAR/CBR."
+    }
+  },
+  "exceptions": {
+    "unknown_domain": {
+      "message": "Domaine de source multimédia inconnu."
+    },
+    "invalid_identifier": {
+      "message": "Identifiant multimédia invalide."
+    },
+    "path_traversal_denied": {
+      "message": "La traversée de chemin n'est pas autorisée."
+    },
+    "path_outside_root": {
+      "message": "Le chemin est hors du répertoire racine autorisé."
+    },
+    "unknown_folder": {
+      "message": "Dossier média inconnu : {folder_id}."
+    },
+    "path_not_found": {
+      "message": "Le chemin n'existe pas : {path}."
+    },
+    "folder_not_found": {
+      "message": "Le dossier `{folder_id}` n'existe pas ou est inaccessible : {path}."
+    },
+    "entry_not_found": {
+      "message": "Image introuvable dans l'archive : {entry}."
+    },
+    "unsupported_file_type": {
+      "message": "Format de fichier image non pris en charge."
+    },
+    "not_a_playable_file": {
+      "message": "L'élément sélectionné n'est pas une image lisible."
+    },
+    "directory_read_error": {
+      "message": "Impossible de lire le répertoire : {error}."
+    }
+  }
+}

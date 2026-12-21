@@ -1,0 +1,1989 @@
+/**
+ * Archive Media Pro Image & Comic Lightbox (v1.0.0)
+ * Shadow DOM encapsulated, 8-language i18n, backend WS config sync,
+ * LTR/RTL reading direction, 1P/2P smart spread, fit modes, zoom/pan,
+ * scrubber & page jump, slideshow, fullscreen, download, and shortcuts help.
+ */
+(() => {
+  if (window.__archiveMediaLightboxInstalled) {
+    return;
+  }
+  window.__archiveMediaLightboxInstalled = true;
+
+  const STORAGE_KEYS = {
+    rtl: "archive_media_lightbox_rtl",
+    spread: "archive_media_lightbox_spread",
+    fit: "archive_media_lightbox_fit",
+  };
+  const FIT_MODES = ["contain", "fit_width", "fit_height", "original"];
+  const SWIPE_THRESHOLD_PX = 44;
+  const HUD_HIDE_DELAY_MS = 2500;
+  const SLIDESHOW_INTERVAL_MS = 4000;
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 5;
+  const DOUBLE_TAP_ZOOM = 2.5;
+  const LANDSCAPE_RATIO = 1.12;
+
+  const I18N = {
+    en: {
+      ltr: "LTR →",
+      rtl: "← RTL",
+      ltrTitle: "Left-to-right reading (press R)",
+      rtlTitle: "Right-to-left manga reading (press R)",
+      onePage: "1P",
+      twoPage: "2P",
+      spreadTitle: "Toggle single / double-page spread (press D)",
+      fit_contain: "Fit",
+      fit_fit_width: "Width",
+      fit_fit_height: "Height",
+      fit_original: "1:1",
+      fitTitle: "Cycle fit mode (press W)",
+      slideshowStart: "Play",
+      slideshowStop: "Pause",
+      slideshowTitle: "Toggle slideshow (press P)",
+      downloadTitle: "Download current image",
+      fullscreenTitle: "Toggle fullscreen (press F)",
+      helpTitle: "Keyboard shortcuts (press ?)",
+      closeTitle: "Close (Esc)",
+      prevTitle: "Left page",
+      nextTitle: "Right page",
+      zoomOutTitle: "Zoom out (-)",
+      zoomInTitle: "Zoom in (+)",
+      zoomResetTitle: "Reset zoom (0)",
+      jumpLabel: "Go to page",
+      jumpButton: "Go",
+      helpHeading: "Keyboard Shortcuts",
+      loadError: "Failed to load image",
+      pageWord: "Page",
+      sc_arrows: "Previous / next page (respects LTR/RTL)",
+      sc_space: "Next page",
+      sc_home_end: "First / last page",
+      sc_dir: "Toggle LTR / RTL direction",
+      sc_spread: "Toggle 1P / 2P spread",
+      sc_fit: "Cycle fit mode (Fit / Width / Height / 1:1)",
+      sc_zoom: "Zoom in / out / reset",
+      sc_jump: "Jump to page",
+      sc_play: "Toggle slideshow",
+      sc_full: "Toggle fullscreen",
+      sc_help: "Toggle shortcuts help",
+      sc_esc: "Close lightbox",
+    },
+    "zh-Hant": {
+      ltr: "左→右",
+      rtl: "右→左",
+      ltrTitle: "一般由左至右閱讀（按 R 切換）",
+      rtlTitle: "漫畫由右至左閱讀（按 R 切換）",
+      onePage: "單頁",
+      twoPage: "雙頁",
+      spreadTitle: "切換單頁／雙頁跨頁（按 D）",
+      fit_contain: "自動",
+      fit_fit_width: "適寬",
+      fit_fit_height: "適高",
+      fit_original: "1:1",
+      fitTitle: "切換縮放貼合模式（按 W）",
+      slideshowStart: "播放",
+      slideshowStop: "暫停",
+      slideshowTitle: "自動幻燈片播放（按 P）",
+      downloadTitle: "下載目前圖片",
+      fullscreenTitle: "切換全螢幕（按 F）",
+      helpTitle: "鍵盤快捷鍵（按 ?）",
+      closeTitle: "關閉（Esc）",
+      prevTitle: "往左側翻頁",
+      nextTitle: "往右側翻頁",
+      zoomOutTitle: "縮小（-）",
+      zoomInTitle: "放大（+）",
+      zoomResetTitle: "重設縮放（0）",
+      jumpLabel: "跳至頁碼",
+      jumpButton: "前往",
+      helpHeading: "鍵盤快捷鍵",
+      loadError: "無法載入圖片",
+      pageWord: "第",
+      sc_arrows: "往左／右翻頁（依閱讀方向）",
+      sc_space: "下一頁",
+      sc_home_end: "第一頁／最後一頁",
+      sc_dir: "切換左→右／右→左方向",
+      sc_spread: "切換單頁／雙頁模式",
+      sc_fit: "切換貼合模式（自動／適寬／適高／1:1）",
+      sc_zoom: "放大／縮小／重設縮放",
+      sc_jump: "跳轉至指定頁碼",
+      sc_play: "切換自動幻燈片",
+      sc_full: "切換全螢幕",
+      sc_help: "顯示／隱藏快捷鍵說明",
+      sc_esc: "關閉燈箱",
+    },
+    "zh-Hans": {
+      ltr: "左→右",
+      rtl: "右→左",
+      ltrTitle: "一般从左至右阅读（按 R 切换）",
+      rtlTitle: "漫画从右至左阅读（按 R 切换）",
+      onePage: "单页",
+      twoPage: "双页",
+      spreadTitle: "切换单页／双页跨页（按 D）",
+      fit_contain: "自动",
+      fit_fit_width: "适宽",
+      fit_fit_height: "适高",
+      fit_original: "1:1",
+      fitTitle: "切换缩放适配模式（按 W）",
+      slideshowStart: "播放",
+      slideshowStop: "暂停",
+      slideshowTitle: "自动幻灯片播放（按 P）",
+      downloadTitle: "下载当前图片",
+      fullscreenTitle: "切换全屏（按 F）",
+      helpTitle: "键盘快捷键（按 ?）",
+      closeTitle: "关闭（Esc）",
+      prevTitle: "向左侧翻页",
+      nextTitle: "向右侧翻页",
+      zoomOutTitle: "缩小（-）",
+      zoomInTitle: "放大（+）",
+      zoomResetTitle: "重置缩放（0）",
+      jumpLabel: "跳至页码",
+      jumpButton: "前往",
+      helpHeading: "键盘快捷键",
+      loadError: "无法加载图片",
+      pageWord: "第",
+      sc_arrows: "向左／右翻页（依阅读方向）",
+      sc_space: "下一页",
+      sc_home_end: "第一页／最后一页",
+      sc_dir: "切换左→右／右→左方向",
+      sc_spread: "切换单页／双页模式",
+      sc_fit: "切换适配模式（自动／适宽／适高／1:1）",
+      sc_zoom: "放大／缩小／重置缩放",
+      sc_jump: "跳转至指定页码",
+      sc_play: "切换自动幻灯片",
+      sc_full: "切换全屏",
+      sc_help: "显示／隐藏快捷键说明",
+      sc_esc: "关闭灯箱",
+    },
+    ja: {
+      ltr: "左→右",
+      rtl: "←右から左",
+      ltrTitle: "左から右へ読む（R キーで切替）",
+      rtlTitle: "右から左へ読む・漫画（R キーで切替）",
+      onePage: "単ページ",
+      twoPage: "見開き",
+      spreadTitle: "単ページ／見開き切替（D キー）",
+      fit_contain: "全体",
+      fit_fit_width: "幅",
+      fit_fit_height: "高さ",
+      fit_original: "1:1",
+      fitTitle: "表示フィット切替（W キー）",
+      slideshowStart: "再生",
+      slideshowStop: "停止",
+      slideshowTitle: "スライドショー切替（P キー）",
+      downloadTitle: "現在の画像をダウンロード",
+      fullscreenTitle: "全画面切替（F キー）",
+      helpTitle: "ショートカット（? キー）",
+      closeTitle: "閉じる（Esc）",
+      prevTitle: "左へ",
+      nextTitle: "右へ",
+      zoomOutTitle: "縮小（-）",
+      zoomInTitle: "拡大（+）",
+      zoomResetTitle: "ズームリセット（0）",
+      jumpLabel: "ページ移動",
+      jumpButton: "移動",
+      helpHeading: "キーボードショートカット",
+      loadError: "画像を読み込めませんでした",
+      pageWord: "ページ",
+      sc_arrows: "前／次のページ（方向連動）",
+      sc_space: "次のページ",
+      sc_home_end: "最初／最後のページ",
+      sc_dir: "読み方向切替（左→右／右→左）",
+      sc_spread: "単ページ／見開き切替",
+      sc_fit: "フィット切替（全体／幅／高さ／1:1）",
+      sc_zoom: "拡大／縮小／リセット",
+      sc_jump: "ページ番号で移動",
+      sc_play: "スライドショー切替",
+      sc_full: "全画面切替",
+      sc_help: "ヘルプ表示切替",
+      sc_esc: "閉じる",
+    },
+    ko: {
+      ltr: "좌→우",
+      rtl: "←우→좌",
+      ltrTitle: "왼쪽에서 오른쪽으로 읽기 (R)",
+      rtlTitle: "오른쪽에서 왼쪽으로 읽기 · 만화 (R)",
+      onePage: "단면",
+      twoPage: "양면",
+      spreadTitle: "단면/양면 보기 전환 (D)",
+      fit_contain: "맞춤",
+      fit_fit_width: "너비",
+      fit_fit_height: "높이",
+      fit_original: "1:1",
+      fitTitle: "화면 맞춤 모드 전환 (W)",
+      slideshowStart: "재생",
+      slideshowStop: "일시정지",
+      slideshowTitle: "슬라이드쇼 전환 (P)",
+      downloadTitle: "현재 이미지 다운로드",
+      fullscreenTitle: "전체 화면 전환 (F)",
+      helpTitle: "단축키 도움말 (?)",
+      closeTitle: "닫기 (Esc)",
+      prevTitle: "왼쪽 페이지",
+      nextTitle: "오른쪽 페이지",
+      zoomOutTitle: "축소 (-)",
+      zoomInTitle: "확대 (+)",
+      zoomResetTitle: "배율 초기화 (0)",
+      jumpLabel: "페이지 이동",
+      jumpButton: "이동",
+      helpHeading: "키보드 단축키",
+      loadError: "이미지를 불러올 수 없습니다",
+      pageWord: "페이지",
+      sc_arrows: "이전/다음 페이지 (방향 적용)",
+      sc_space: "다음 페이지",
+      sc_home_end: "처음/마지막 페이지",
+      sc_dir: "읽기 방향 전환 (좌→우 / 우→좌)",
+      sc_spread: "단면/양면 보기 전환",
+      sc_fit: "화면 맞춤 전환 (맞춤/너비/높이/1:1)",
+      sc_zoom: "확대 / 축소 / 초기화",
+      sc_jump: "페이지 번호로 이동",
+      sc_play: "슬라이드쇼 전환",
+      sc_full: "전체 화면 전환",
+      sc_help: "단축키 도움말 전환",
+      sc_esc: "라이트박스 닫기",
+    },
+    de: {
+      ltr: "L→R",
+      rtl: "←R→L",
+      ltrTitle: "Leserichtung links nach rechts (R)",
+      rtlTitle: "Manga rechts nach links (R)",
+      onePage: "1S",
+      twoPage: "2S",
+      spreadTitle: "Einzel-/Doppelseite umschalten (D)",
+      fit_contain: "Einp.",
+      fit_fit_width: "Breite",
+      fit_fit_height: "Höhe",
+      fit_original: "1:1",
+      fitTitle: "Anpassungsmodus wechseln (W)",
+      slideshowStart: "Start",
+      slideshowStop: "Pause",
+      slideshowTitle: "Diashow umschalten (P)",
+      downloadTitle: "Aktuelles Bild herunterladen",
+      fullscreenTitle: "Vollbild umschalten (F)",
+      helpTitle: "Tastenkürzel (?)",
+      closeTitle: "Schließen (Esc)",
+      prevTitle: "Nach links",
+      nextTitle: "Nach rechts",
+      zoomOutTitle: "Verkleinern (-)",
+      zoomInTitle: "Vergrößern (+)",
+      zoomResetTitle: "Zoom zurücksetzen (0)",
+      jumpLabel: "Gehe zu Seite",
+      jumpButton: "OK",
+      helpHeading: "Tastenkürzel",
+      loadError: "Bild konnte nicht geladen werden",
+      pageWord: "Seite",
+      sc_arrows: "Vorherige / nächste Seite",
+      sc_space: "Nächste Seite",
+      sc_home_end: "Erste / letzte Seite",
+      sc_dir: "L→R / R→L umschalten",
+      sc_spread: "1- / 2-Seiten-Ansicht",
+      sc_fit: "Anpassungsmodus wechseln",
+      sc_zoom: "Zoomen / Zurücksetzen",
+      sc_jump: "Zu Seite springen",
+      sc_play: "Diashow umschalten",
+      sc_full: "Vollbild umschalten",
+      sc_help: "Hilfe umschalten",
+      sc_esc: "Lightbox schließen",
+    },
+    fr: {
+      ltr: "G→D",
+      rtl: "←D→G",
+      ltrTitle: "Lecture gauche à droite (R)",
+      rtlTitle: "Lecture manga droite à gauche (R)",
+      onePage: "1P",
+      twoPage: "2P",
+      spreadTitle: "Basculer simple / double page (D)",
+      fit_contain: "Ajuster",
+      fit_fit_width: "Largeur",
+      fit_fit_height: "Hauteur",
+      fit_original: "1:1",
+      fitTitle: "Changer le mode d'ajustement (W)",
+      slideshowStart: "Lire",
+      slideshowStop: "Pause",
+      slideshowTitle: "Diaporama (P)",
+      downloadTitle: "Télécharger l'image",
+      fullscreenTitle: "Plein écran (F)",
+      helpTitle: "Raccourcis clavier (?)",
+      closeTitle: "Fermer (Esc)",
+      prevTitle: "Page à gauche",
+      nextTitle: "Page à droite",
+      zoomOutTitle: "Zoom arrière (-)",
+      zoomInTitle: "Zoom avant (+)",
+      zoomResetTitle: "Réinitialiser le zoom (0)",
+      jumpLabel: "Aller à la page",
+      jumpButton: "OK",
+      helpHeading: "Raccourcis clavier",
+      loadError: "Échec du chargement de l'image",
+      pageWord: "Page",
+      sc_arrows: "Page précédente / suivante",
+      sc_space: "Page suivante",
+      sc_home_end: "Première / dernière page",
+      sc_dir: "Basculer G→D / D→G",
+      sc_spread: "Simple / double page",
+      sc_fit: "Changer le mode d'ajustement",
+      sc_zoom: "Zoom avant / arrière / réinitialiser",
+      sc_jump: "Aller à une page",
+      sc_play: "Basculer le diaporama",
+      sc_full: "Plein écran",
+      sc_help: "Afficher l'aide",
+      sc_esc: "Fermer la visionneuse",
+    },
+    es: {
+      ltr: "I→D",
+      rtl: "←D→I",
+      ltrTitle: "Lectura de izquierda a derecha (R)",
+      rtlTitle: "Lectura manga de derecha a izquierda (R)",
+      onePage: "1P",
+      twoPage: "2P",
+      spreadTitle: "Alternar página simple / doble (D)",
+      fit_contain: "Ajustar",
+      fit_fit_width: "Ancho",
+      fit_fit_height: "Alto",
+      fit_original: "1:1",
+      fitTitle: "Cambiar modo de ajuste (W)",
+      slideshowStart: "Play",
+      slideshowStop: "Pausa",
+      slideshowTitle: "Presentación automática (P)",
+      downloadTitle: "Descargar imagen actual",
+      fullscreenTitle: "Pantalla completa (F)",
+      helpTitle: "Atajos de teclado (?)",
+      closeTitle: "Cerrar (Esc)",
+      prevTitle: "Página izquierda",
+      nextTitle: "Página derecha",
+      zoomOutTitle: "Alejar (-)",
+      zoomInTitle: "Acercar (+)",
+      zoomResetTitle: "Restablecer zoom (0)",
+      jumpLabel: "Ir a página",
+      jumpButton: "Ir",
+      helpHeading: "Atajos de teclado",
+      loadError: "Error al cargar la imagen",
+      pageWord: "Página",
+      sc_arrows: "Página anterior / siguiente",
+      sc_space: "Página siguiente",
+      sc_home_end: "Primera / última página",
+      sc_dir: "Cambiar dirección I→D / D→I",
+      sc_spread: "Alternar vista 1P / 2P",
+      sc_fit: "Cambiar modo de ajuste",
+      sc_zoom: "Acercar / alejar / restablecer",
+      sc_jump: "Saltar a página",
+      sc_play: "Alternar presentación",
+      sc_full: "Pantalla completa",
+      sc_help: "Mostrar ayuda",
+      sc_esc: "Cerrar visor",
+    },
+  };
+
+  function resolveLanguage(hass) {
+    const raw =
+      (hass && hass.locale && hass.locale.language) ||
+      (hass && hass.language) ||
+      document.documentElement.lang ||
+      navigator.language ||
+      "en";
+    const norm = String(raw).trim().toLowerCase().replace(/_/g, "-");
+    if (norm === "zh-hant" || norm.startsWith("zh-tw") || norm.startsWith("zh-hk") || norm.startsWith("zh-mo")) {
+      return "zh-Hant";
+    }
+    if (norm === "zh-hans" || norm.startsWith("zh-cn") || norm.startsWith("zh-sg") || norm === "zh") {
+      return "zh-Hans";
+    }
+    const base = norm.split("-")[0];
+    if (I18N[base]) {
+      return base;
+    }
+    return "en";
+  }
+
+  function t(key) {
+    const lang = resolveLanguage(state.hass);
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function readStorage(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      localStorage.setItem(key, String(value));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  let hostEl = null;
+  let shadow = null;
+  let els = {};
+
+  let state = {
+    open: false,
+    hass: null,
+    items: [],
+    index: 0,
+    displayedCount: 1,
+    currentUrl: null,
+    rtl: readStorage(STORAGE_KEYS.rtl) === "true",
+    spread: readStorage(STORAGE_KEYS.spread) === "true",
+    fitMode: FIT_MODES.includes(readStorage(STORAGE_KEYS.fit)) ? readStorage(STORAGE_KEYS.fit) : "contain",
+    preloadPages: 2,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    hudVisible: true,
+    slideshow: false,
+    helpOpen: false,
+    jumpOpen: false,
+    scrubbing: false,
+    urlCache: new Map(),
+    sizeCache: new Map(),
+    renderToken: 0,
+    backendConfigLoaded: false,
+  };
+
+  let hudTimer = null;
+  let slideshowTimer = null;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchTracking = false;
+  let lastTapTime = 0;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragOriginX = 0;
+  let dragOriginY = 0;
+  let didDragMove = false;
+
+  function isImageItem(item) {
+    if (!item || !item.can_play) {
+      return false;
+    }
+    if (item.media_class === "image") {
+      return true;
+    }
+    return typeof item.media_content_type === "string" && item.media_content_type.startsWith("image/");
+  }
+
+  function findMediaBrowserPanel(event) {
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    for (const node of path) {
+      if (node && node.tagName && node.tagName.toLowerCase() === "ha-panel-media-browser") {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  async function syncBackendConfig(hass) {
+    if (!hass || state.backendConfigLoaded) {
+      return;
+    }
+    try {
+      const cfg = await hass.callWS({ type: "archive_media/get_config" });
+      state.backendConfigLoaded = true;
+      if (cfg && typeof cfg === "object") {
+        if (typeof cfg.preload_pages === "number" && Number.isFinite(cfg.preload_pages)) {
+          state.preloadPages = Math.max(0, Math.min(5, cfg.preload_pages));
+        }
+        if (readStorage(STORAGE_KEYS.rtl) === null && cfg.default_reading_direction) {
+          state.rtl = cfg.default_reading_direction === "rtl";
+        }
+        if (readStorage(STORAGE_KEYS.fit) === null && FIT_MODES.includes(cfg.default_fit_mode)) {
+          state.fitMode = cfg.default_fit_mode;
+        }
+        if (state.open) {
+          applyLocalizedUI();
+          applyFitClass();
+          updateDirectionUI();
+        }
+      }
+    } catch {
+      // backend WS command unavailable; use local defaults
+    }
+  }
+
+  async function resolveItemUrl(item) {
+    if (!item) {
+      return null;
+    }
+    const id = item.media_content_id;
+    if (state.urlCache.has(id)) {
+      return state.urlCache.get(id);
+    }
+    if (!state.hass) {
+      return item.thumbnail || null;
+    }
+    const promise = state.hass
+      .callWS({
+        type: "media_source/resolve_media",
+        media_content_id: id,
+      })
+      .then((res) => (res && res.url ? res.url : null))
+      .catch((err) => {
+        state.urlCache.delete(id);
+        throw err;
+      });
+    state.urlCache.set(id, promise);
+    return promise;
+  }
+
+  function loadImageMeta(url) {
+    return new Promise((resolve, reject) => {
+      const loader = new Image();
+      loader.onload = () => {
+        const meta = {
+          url,
+          width: loader.naturalWidth || 0,
+          height: loader.naturalHeight || 0,
+        };
+        if (meta.width > 0 && meta.height > 0) {
+          state.sizeCache.set(url, { width: meta.width, height: meta.height });
+        }
+        resolve(meta);
+      };
+      loader.onerror = () => reject(new Error("load_failed"));
+      loader.src = url;
+    });
+  }
+
+  function isLandscape(meta) {
+    return meta && meta.width > 0 && meta.height > 0 && meta.width > meta.height * LANDSCAPE_RATIO;
+  }
+
+  function preloadAround(centerIdx) {
+    const ahead = state.preloadPages;
+    for (let offset = 1; offset <= ahead; offset += 1) {
+      preloadIndex(centerIdx + offset);
+    }
+    if (ahead > 0) {
+      preloadIndex(centerIdx - 1);
+    }
+  }
+
+  function preloadIndex(idx) {
+    if (idx < 0 || idx >= state.items.length) {
+      return;
+    }
+    resolveItemUrl(state.items[idx])
+      .then((url) => {
+        if (url) {
+          loadImageMeta(url).catch(() => {});
+        }
+      })
+      .catch(() => {});
+  }
+
+  function applyZoomTransform() {
+    if (!els.inner) {
+      return;
+    }
+    els.inner.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
+    els.stage.classList.toggle("zoomed", state.zoom > 1.001);
+    els.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+  }
+
+  function resetZoom() {
+    state.zoom = 1;
+    state.panX = 0;
+    state.panY = 0;
+    applyZoomTransform();
+  }
+
+  function setZoom(nextZoom) {
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+    state.zoom = Math.round(clamped * 100) / 100;
+    if (state.zoom <= 1.001) {
+      state.panX = 0;
+      state.panY = 0;
+    }
+    applyZoomTransform();
+  }
+
+  function applyFitClass() {
+    if (!els.overlay) {
+      return;
+    }
+    for (const mode of FIT_MODES) {
+      els.overlay.classList.remove(`fit-${mode}`);
+    }
+    els.overlay.classList.add(`fit-${state.fitMode}`);
+    if (els.fitBtn) {
+      els.fitBtn.textContent = t(`fit_${state.fitMode}`);
+      els.fitBtn.title = t("fitTitle");
+    }
+  }
+
+  function updateDirectionUI() {
+    if (!els.rtlBtn) {
+      return;
+    }
+    els.rtlBtn.textContent = state.rtl ? t("rtl") : t("ltr");
+    els.rtlBtn.title = state.rtl ? t("rtlTitle") : t("ltrTitle");
+    els.rtlBtn.classList.toggle("active", state.rtl);
+    els.inner.classList.toggle("rtl-spread", state.rtl);
+    els.scrubber.dir = state.rtl ? "rtl" : "ltr";
+    updateNavButtons();
+  }
+
+  function updateSpreadUI() {
+    if (!els.spreadBtn) {
+      return;
+    }
+    els.spreadBtn.textContent = state.spread ? t("twoPage") : t("onePage");
+    els.spreadBtn.title = t("spreadTitle");
+    els.spreadBtn.classList.toggle("active", state.spread);
+  }
+
+  function updateSlideshowUI() {
+    if (!els.playBtn) {
+      return;
+    }
+    els.playBtn.textContent = state.slideshow ? `⏸ ${t("slideshowStop")}` : `▶ ${t("slideshowStart")}`;
+    els.playBtn.title = t("slideshowTitle");
+    els.playBtn.classList.toggle("active", state.slideshow);
+  }
+
+  function applyLocalizedUI() {
+    if (!els.overlay) {
+      return;
+    }
+    updateDirectionUI();
+    updateSpreadUI();
+    updateSlideshowUI();
+    if (els.fitBtn) {
+      els.fitBtn.textContent = t(`fit_${state.fitMode}`);
+      els.fitBtn.title = t("fitTitle");
+    }
+    els.closeBtn.title = t("closeTitle");
+    els.closeBtn.setAttribute("aria-label", t("closeTitle"));
+    els.prevBtn.title = t("prevTitle");
+    els.prevBtn.setAttribute("aria-label", t("prevTitle"));
+    els.nextBtn.title = t("nextTitle");
+    els.nextBtn.setAttribute("aria-label", t("nextTitle"));
+    els.downloadBtn.title = t("downloadTitle");
+    els.downloadBtn.setAttribute("aria-label", t("downloadTitle"));
+    els.fullscreenBtn.title = t("fullscreenTitle");
+    els.fullscreenBtn.setAttribute("aria-label", t("fullscreenTitle"));
+    els.helpBtn.title = t("helpTitle");
+    els.helpBtn.setAttribute("aria-label", t("helpTitle"));
+    els.zoomOutBtn.title = t("zoomOutTitle");
+    els.zoomInBtn.title = t("zoomInTitle");
+    els.zoomLabel.title = t("zoomResetTitle");
+    els.jumpLabel.textContent = t("jumpLabel");
+    els.jumpSubmit.textContent = t("jumpButton");
+    renderHelpContent();
+  }
+
+  function renderHelpContent() {
+    if (!els.helpBody) {
+      return;
+    }
+    const rows = [
+      ["← / →", t("sc_arrows")],
+      ["Space", t("sc_space")],
+      ["Home / End", t("sc_home_end")],
+      ["R", t("sc_dir")],
+      ["D", t("sc_spread")],
+      ["W", t("sc_fit")],
+      ["+ / - / 0", t("sc_zoom")],
+      ["G", t("sc_jump")],
+      ["P", t("sc_play")],
+      ["F", t("sc_full")],
+      ["?", t("sc_help")],
+      ["Esc", t("sc_esc")],
+    ];
+    els.helpHeading.textContent = t("helpHeading");
+    els.helpBody.innerHTML = rows
+      .map(
+        ([key, desc]) =>
+          `<div class="am-help-row"><kbd>${key}</kbd><span>${desc}</span></div>`
+      )
+      .join("");
+  }
+
+  function setHudVisible(visible) {
+    state.hudVisible = visible;
+    if (els.overlay) {
+      els.overlay.classList.toggle("hud-hidden", !visible);
+    }
+  }
+
+  function bumpHud() {
+    if (!state.open) {
+      return;
+    }
+    setHudVisible(true);
+    if (hudTimer) {
+      clearTimeout(hudTimer);
+      hudTimer = null;
+    }
+    if (!state.helpOpen && !state.jumpOpen && !state.scrubbing) {
+      hudTimer = setTimeout(() => {
+        if (state.open && !state.helpOpen && !state.jumpOpen && !state.scrubbing) {
+          setHudVisible(false);
+        }
+      }, HUD_HIDE_DELAY_MS);
+    }
+  }
+
+  function stopSlideshow() {
+    state.slideshow = false;
+    if (slideshowTimer) {
+      clearInterval(slideshowTimer);
+      slideshowTimer = null;
+    }
+    updateSlideshowUI();
+  }
+
+  function toggleSlideshow() {
+    if (state.slideshow) {
+      stopSlideshow();
+      return;
+    }
+    if (state.items.length <= 1) {
+      return;
+    }
+    state.slideshow = true;
+    updateSlideshowUI();
+    slideshowTimer = setInterval(() => {
+      if (!state.open) {
+        stopSlideshow();
+        return;
+      }
+      const nextIdx = state.index + state.displayedCount;
+      if (nextIdx >= state.items.length) {
+        goTo(0);
+      } else {
+        goTo(nextIdx);
+      }
+    }, SLIDESHOW_INTERVAL_MS);
+  }
+
+  function toggleHelp(forceState) {
+    state.helpOpen = typeof forceState === "boolean" ? forceState : !state.helpOpen;
+    if (state.helpOpen) {
+      state.jumpOpen = false;
+      els.jumpPopover.classList.remove("open");
+    }
+    els.helpPopover.classList.toggle("open", state.helpOpen);
+    bumpHud();
+  }
+
+  function toggleJump(forceState) {
+    state.jumpOpen = typeof forceState === "boolean" ? forceState : !state.jumpOpen;
+    if (state.jumpOpen) {
+      state.helpOpen = false;
+      els.helpPopover.classList.remove("open");
+      els.jumpInput.max = String(state.items.length);
+      els.jumpInput.value = String(state.index + 1);
+      setTimeout(() => {
+        els.jumpInput.focus();
+        els.jumpInput.select();
+      }, 20);
+    }
+    els.jumpPopover.classList.toggle("open", state.jumpOpen);
+    bumpHud();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      const target = hostEl || document.documentElement;
+      if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {});
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  function downloadCurrentImage() {
+    if (!state.currentUrl) {
+      return;
+    }
+    const item = state.items[state.index];
+    const link = document.createElement("a");
+    link.href = state.currentUrl;
+    link.download = (item && item.title) || "image";
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  function updateCounterAndScrubber() {
+    const total = state.items.length;
+    const startNum = state.index + 1;
+    const endNum = Math.min(total, state.index + state.displayedCount);
+    els.counter.textContent =
+      state.displayedCount > 1 && endNum > startNum
+        ? `${startNum}–${endNum} / ${total}`
+        : `${startNum} / ${total}`;
+
+    const item = state.items[state.index];
+    const item2 = state.displayedCount > 1 ? state.items[state.index + 1] : null;
+    els.title.textContent = item2
+      ? `${item.title || ""}  •  ${item2.title || ""}`
+      : (item && item.title) || "";
+
+    els.scrubber.min = "1";
+    els.scrubber.max = String(Math.max(1, total));
+    els.scrubber.value = String(startNum);
+    els.scrubberWrap.style.display = total > 1 ? "flex" : "none";
+  }
+
+  function updateNavButtons() {
+    if (!els.prevBtn || !els.nextBtn) {
+      return;
+    }
+    const hasMultiple = state.items.length > 1;
+    els.prevBtn.style.display = hasMultiple ? "flex" : "none";
+    els.nextBtn.style.display = hasMultiple ? "flex" : "none";
+
+    const atStart = state.index <= 0;
+    const atEnd = state.index + state.displayedCount >= state.items.length;
+
+    els.prevBtn.disabled = state.rtl ? atEnd : atStart;
+    els.nextBtn.disabled = state.rtl ? atStart : atEnd;
+  }
+
+  function stepLogical(delta) {
+    if (delta > 0) {
+      const target = state.index + state.displayedCount;
+      if (target < state.items.length) {
+        goTo(target);
+      }
+    } else if (delta < 0 && state.index > 0) {
+      const backStep = state.spread && state.index >= 2 ? 2 : 1;
+      const target = Math.max(0, state.index - backStep);
+      // Avoid stranding a landscape page paired with the one we stepped back from
+      if (state.spread && backStep === 2) {
+        const cachedUrl = state.items[target] && state.sizeCache.get(state.items[target].__resolvedUrl);
+        if (cachedUrl && isLandscape(cachedUrl)) {
+          goTo(state.index - 1);
+          return;
+        }
+      }
+      goTo(target);
+    }
+  }
+
+  function stepByVisualSide(side) {
+    if (state.rtl) {
+      stepLogical(side === "left" ? 1 : -1);
+    } else {
+      stepLogical(side === "right" ? 1 : -1);
+    }
+  }
+
+  async function goTo(newIndex) {
+    if (!state.open || newIndex < 0 || newIndex >= state.items.length) {
+      return;
+    }
+    state.index = newIndex;
+    state.displayedCount = 1;
+    resetZoom();
+    els.errorBanner.style.display = "none";
+
+    const token = ++state.renderToken;
+    const item = state.items[newIndex];
+
+    updateCounterAndScrubber();
+    updateNavButtons();
+    els.spinner.style.display = "block";
+    els.inner.style.opacity = "0.35";
+
+    try {
+      const url1 = await resolveItemUrl(item);
+      if (token !== state.renderToken || !state.open) {
+        return;
+      }
+      if (!url1) {
+        els.spinner.style.display = "none";
+        els.errorBanner.textContent = t("loadError");
+        els.errorBanner.style.display = "block";
+        return;
+      }
+      item.__resolvedUrl = url1;
+      const meta1 = await loadImageMeta(url1);
+      if (token !== state.renderToken || !state.open) {
+        return;
+      }
+
+      let meta2 = null;
+      if (
+        state.spread &&
+        newIndex + 1 < state.items.length &&
+        !isLandscape(meta1)
+      ) {
+        try {
+          const item2 = state.items[newIndex + 1];
+          const url2 = await resolveItemUrl(item2);
+          if (url2 && token === state.renderToken && state.open) {
+            item2.__resolvedUrl = url2;
+            const candidate = await loadImageMeta(url2);
+            if (!isLandscape(candidate)) {
+              meta2 = candidate;
+            }
+          }
+        } catch {
+          meta2 = null;
+        }
+      }
+
+      if (token !== state.renderToken || !state.open) {
+        return;
+      }
+
+      state.currentUrl = meta1.url;
+      els.img1.src = meta1.url;
+      els.img1.alt = item.title || "";
+      els.img1.style.display = "block";
+
+      if (meta2) {
+        els.img2.src = meta2.url;
+        els.img2.alt = state.items[newIndex + 1].title || "";
+        els.img2.style.display = "block";
+        state.displayedCount = 2;
+      } else {
+        els.img2.removeAttribute("src");
+        els.img2.style.display = "none";
+        state.displayedCount = 1;
+      }
+
+      els.inner.classList.toggle("is-spread", state.displayedCount === 2);
+      els.inner.style.opacity = "1";
+      els.spinner.style.display = "none";
+      if (state.fitMode === "fit_width" || state.fitMode === "original") {
+        els.stage.scrollTop = 0;
+      }
+
+      updateCounterAndScrubber();
+      updateNavButtons();
+      preloadAround(newIndex + state.displayedCount - 1);
+    } catch {
+      if (token === state.renderToken && state.open) {
+        els.spinner.style.display = "none";
+        els.inner.style.opacity = "1";
+        els.errorBanner.textContent = t("loadError");
+        els.errorBanner.style.display = "block";
+      }
+    }
+  }
+
+  function closeLightbox() {
+    if (!state.open) {
+      return;
+    }
+    state.open = false;
+    state.renderToken += 1;
+    stopSlideshow();
+    if (hudTimer) {
+      clearTimeout(hudTimer);
+      hudTimer = null;
+    }
+    state.helpOpen = false;
+    state.jumpOpen = false;
+    if (els.helpPopover) {
+      els.helpPopover.classList.remove("open");
+    }
+    if (els.jumpPopover) {
+      els.jumpPopover.classList.remove("open");
+    }
+    if (document.fullscreenElement === hostEl && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    if (hostEl) {
+      hostEl.style.display = "none";
+    }
+    if (els.img1) {
+      els.img1.removeAttribute("src");
+    }
+    if (els.img2) {
+      els.img2.removeAttribute("src");
+    }
+    window.removeEventListener("keydown", handleKeyDown, true);
+    window.removeEventListener("mousemove", handleMouseMove, true);
+    window.removeEventListener("mouseup", handleMouseUp, true);
+  }
+
+  function handleMouseMove(ev) {
+    if (!state.open) {
+      return;
+    }
+    if (isDragging && state.zoom > 1.001) {
+      const dx = ev.clientX - dragStartX;
+      const dy = ev.clientY - dragStartY;
+      if (Math.hypot(dx, dy) > 4) {
+        didDragMove = true;
+      }
+      state.panX = dragOriginX + dx;
+      state.panY = dragOriginY + dy;
+      applyZoomTransform();
+      return;
+    }
+    bumpHud();
+  }
+
+  function handleMouseUp() {
+    isDragging = false;
+    if (els.stage) {
+      els.stage.classList.remove("dragging");
+    }
+  }
+
+  function handleKeyDown(ev) {
+    if (!state.open) {
+      return;
+    }
+    const target = ev.composedPath ? ev.composedPath()[0] : ev.target;
+    const isInput = target && target.tagName && target.tagName.toLowerCase() === "input";
+    if (isInput) {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleJump(false);
+      }
+      return;
+    }
+
+    const key = ev.key;
+    if (key === "Escape") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (state.helpOpen) {
+        toggleHelp(false);
+      } else if (state.jumpOpen) {
+        toggleJump(false);
+      } else {
+        closeLightbox();
+      }
+    } else if (key === "ArrowLeft") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      stepByVisualSide("left");
+      bumpHud();
+    } else if (key === "ArrowRight") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      stepByVisualSide("right");
+      bumpHud();
+    } else if (key === " ") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      stepLogical(1);
+      bumpHud();
+    } else if (key === "Home") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      goTo(0);
+      bumpHud();
+    } else if (key === "End") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      goTo(state.items.length - 1);
+      bumpHud();
+    } else if (key === "r" || key === "R") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      state.rtl = !state.rtl;
+      writeStorage(STORAGE_KEYS.rtl, state.rtl);
+      updateDirectionUI();
+      bumpHud();
+    } else if (key === "d" || key === "D") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      state.spread = !state.spread;
+      writeStorage(STORAGE_KEYS.spread, state.spread);
+      updateSpreadUI();
+      goTo(state.index);
+      bumpHud();
+    } else if (key === "w" || key === "W") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const idx = FIT_MODES.indexOf(state.fitMode);
+      state.fitMode = FIT_MODES[(idx + 1) % FIT_MODES.length];
+      writeStorage(STORAGE_KEYS.fit, state.fitMode);
+      resetZoom();
+      applyFitClass();
+      bumpHud();
+    } else if (key === "+" || key === "=") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setZoom(state.zoom + 0.35);
+      bumpHud();
+    } else if (key === "-" || key === "_") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setZoom(state.zoom - 0.35);
+      bumpHud();
+    } else if (key === "0") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      resetZoom();
+      bumpHud();
+    } else if (key === "f" || key === "F") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleFullscreen();
+      bumpHud();
+    } else if (key === "p" || key === "P") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleSlideshow();
+      bumpHud();
+    } else if (key === "g" || key === "G") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleJump();
+    } else if (key === "?" || (key === "/" && ev.shiftKey)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleHelp();
+    }
+  }
+
+  function ensureOverlay() {
+    if (hostEl) {
+      return;
+    }
+
+    hostEl = document.createElement("div");
+    hostEl.id = "am-lightbox-host";
+    hostEl.style.cssText =
+      "position:fixed;inset:0;z-index:99999;display:none;pointer-events:auto;";
+    shadow = hostEl.attachShadow({ mode: "open" });
+
+    shadow.innerHTML = `
+      <style>
+        :host { all: initial; }
+        *, *::before, *::after { box-sizing: border-box; }
+        #am-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(8, 10, 15, 0.96);
+          color: #f8fafc;
+          display: flex;
+          flex-direction: column;
+          user-select: none;
+          -webkit-user-select: none;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          overflow: hidden;
+        }
+        .am-chrome {
+          transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        #am-overlay.hud-hidden .am-chrome {
+          opacity: 0;
+          pointer-events: none;
+        }
+        #am-overlay.hud-hidden #am-topbar { transform: translateY(-8px); }
+        #am-overlay.hud-hidden #am-bottombar { transform: translateY(8px); }
+
+        #am-topbar {
+          position: fixed;
+          top: 0; left: 0; right: 0;
+          min-height: 54px;
+          padding: 8px 12px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: linear-gradient(to bottom, rgba(8, 10, 15, 0.88), rgba(8, 10, 15, 0.48), transparent);
+          z-index: 5;
+          flex-wrap: nowrap;
+        }
+        #am-counter {
+          font-size: 13px;
+          font-weight: 600;
+          padding: 5px 11px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.14);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          backdrop-filter: blur(12px);
+          color: #fff;
+          cursor: pointer;
+          white-space: nowrap;
+          font-variant-numeric: tabular-nums;
+          transition: background 0.15s ease;
+        }
+        #am-counter:hover { background: rgba(255, 255, 255, 0.26); }
+        #am-title {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 13px;
+          opacity: 0.9;
+        }
+        .am-controls {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          flex-shrink: 0;
+        }
+        .am-btn {
+          height: 32px;
+          padding: 0 9px;
+          border-radius: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(255, 255, 255, 0.11);
+          backdrop-filter: blur(12px);
+          color: #f8fafc;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+          white-space: nowrap;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .am-btn:hover { background: rgba(255, 255, 255, 0.24); }
+        .am-btn.active {
+          background: rgba(37, 99, 235, 0.72);
+          border-color: rgba(147, 197, 253, 0.65);
+        }
+        .am-btn.icon-btn {
+          width: 32px;
+          padding: 0;
+          font-size: 14px;
+        }
+        .am-btn.close-btn {
+          background: rgba(239, 68, 68, 0.22);
+          border-color: rgba(248, 113, 113, 0.35);
+        }
+        .am-btn.close-btn:hover { background: rgba(239, 68, 68, 0.55); }
+
+        #am-stage {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          touch-action: pan-y pinch-zoom;
+          cursor: default;
+        }
+        #am-stage.zoomed { cursor: grab; touch-action: none; }
+        #am-stage.dragging { cursor: grabbing; }
+
+        #am-overlay.fit-fit_width #am-stage,
+        #am-overlay.fit-original #am-stage {
+          overflow: auto;
+          align-items: flex-start;
+        }
+
+        #am-inner {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          transform-origin: center center;
+          transition: opacity 0.12s ease;
+          padding: 58px 10px 66px;
+          max-width: 100%;
+          min-height: 100%;
+        }
+        #am-inner.rtl-spread { flex-direction: row-reverse; }
+
+        .am-img {
+          display: block;
+          pointer-events: auto;
+          -webkit-user-drag: none;
+          border-radius: 2px;
+        }
+        #am-img2 { display: none; }
+
+        #am-overlay.fit-contain .am-img {
+          max-width: 96vw;
+          max-height: calc(100vh - 88px);
+          object-fit: contain;
+        }
+        #am-overlay.fit-contain #am-inner.is-spread .am-img {
+          max-width: 48vw;
+        }
+        #am-overlay.fit-fit_width .am-img {
+          width: 96vw;
+          max-width: 96vw;
+          height: auto;
+        }
+        #am-overlay.fit-fit_width #am-inner.is-spread .am-img {
+          width: 47vw;
+          max-width: 47vw;
+        }
+        #am-overlay.fit-fit_height .am-img {
+          height: calc(100vh - 88px);
+          max-height: calc(100vh - 88px);
+          width: auto;
+        }
+        #am-overlay.fit-original .am-img {
+          max-width: none;
+          max-height: none;
+          width: auto;
+          height: auto;
+        }
+
+        #am-spinner {
+          position: fixed;
+          top: 50%; left: 50%;
+          transform: translate(-50%, -50%);
+          width: 40px; height: 40px;
+          border: 3px solid rgba(255, 255, 255, 0.22);
+          border-top-color: #60a5fa;
+          border-radius: 50%;
+          animation: am-spin 0.75s linear infinite;
+          display: none;
+          z-index: 4;
+          pointer-events: none;
+        }
+        @keyframes am-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        #am-error {
+          position: fixed;
+          top: 50%; left: 50%;
+          transform: translate(-50%, -50%);
+          padding: 12px 20px;
+          border-radius: 12px;
+          background: rgba(127, 29, 29, 0.85);
+          border: 1px solid rgba(248, 113, 113, 0.45);
+          color: #fef2f2;
+          font-size: 14px;
+          display: none;
+          z-index: 4;
+        }
+
+        .am-nav {
+          position: fixed;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 48px;
+          height: 68px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 14px;
+          background: rgba(15, 23, 42, 0.45);
+          backdrop-filter: blur(12px);
+          color: #fff;
+          font-size: 30px;
+          line-height: 1;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 5;
+          transition: background 0.15s ease, opacity 0.2s ease;
+        }
+        .am-nav:hover:not(:disabled) { background: rgba(37, 99, 235, 0.55); }
+        .am-nav:disabled { opacity: 0.16; cursor: default; }
+        #am-prev { left: 12px; }
+        #am-next { right: 12px; }
+
+        #am-bottombar {
+          position: fixed;
+          bottom: 0; left: 0; right: 0;
+          padding: 10px 16px 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          background: linear-gradient(to top, rgba(8, 10, 15, 0.88), rgba(8, 10, 15, 0.42), transparent);
+          z-index: 5;
+        }
+        #am-scrubber-wrap {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex: 1;
+          max-width: 680px;
+          padding: 6px 14px;
+          border-radius: 999px;
+          background: rgba(15, 23, 42, 0.62);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          backdrop-filter: blur(12px);
+        }
+        #am-scrubber {
+          width: 100%;
+          accent-color: #3b82f6;
+          cursor: pointer;
+          height: 4px;
+        }
+        #am-scrub-bubble {
+          position: fixed;
+          bottom: 62px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 5px 12px;
+          border-radius: 999px;
+          background: rgba(37, 99, 235, 0.92);
+          color: #fff;
+          font-size: 13px;
+          font-weight: 600;
+          display: none;
+          z-index: 7;
+          pointer-events: none;
+          font-variant-numeric: tabular-nums;
+        }
+        .am-zoom-group {
+          display: flex;
+          align-items: center;
+          gap: 3px;
+          padding: 2px 4px;
+          border-radius: 10px;
+          background: rgba(15, 23, 42, 0.62);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          backdrop-filter: blur(12px);
+        }
+        .am-zoom-btn {
+          width: 26px; height: 26px;
+          border: none;
+          border-radius: 6px;
+          background: transparent;
+          color: #f8fafc;
+          font-size: 15px;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .am-zoom-btn:hover { background: rgba(255, 255, 255, 0.18); }
+        #am-zoom-label {
+          font-size: 12px;
+          min-width: 42px;
+          text-align: center;
+          cursor: pointer;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .am-popover {
+          position: fixed;
+          display: none;
+          background: rgba(15, 23, 42, 0.94);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          backdrop-filter: blur(18px);
+          border-radius: 14px;
+          padding: 14px 16px;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+          z-index: 10;
+          color: #f8fafc;
+        }
+        .am-popover.open { display: block; }
+
+        #am-jump-popover {
+          top: 56px;
+          left: 14px;
+        }
+        #am-jump-form {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        #am-jump-input {
+          width: 78px;
+          padding: 6px 8px;
+          border-radius: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          background: rgba(255, 255, 255, 0.08);
+          color: #fff;
+          font-size: 14px;
+          outline: none;
+        }
+        #am-jump-input:focus { border-color: #60a5fa; }
+
+        #am-help-popover {
+          top: 56px;
+          right: 14px;
+          width: min(340px, calc(100vw - 28px));
+        }
+        #am-help-heading {
+          font-size: 14px;
+          font-weight: 700;
+          margin: 0 0 10px;
+          color: #93c5fd;
+        }
+        .am-help-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 12.5px;
+          padding: 4px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .am-help-row:last-child { border-bottom: none; }
+        .am-help-row kbd {
+          min-width: 78px;
+          padding: 2px 6px;
+          border-radius: 6px;
+          background: rgba(255, 255, 255, 0.12);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 11px;
+          text-align: center;
+          color: #e2e8f0;
+          flex-shrink: 0;
+        }
+
+        @media (max-width: 680px) {
+          #am-title { display: none; }
+          #am-topbar { gap: 4px; padding: 6px 8px; flex-wrap: wrap; }
+          .am-btn { height: 30px; padding: 0 7px; font-size: 11px; }
+          .am-btn.icon-btn { width: 30px; }
+          .am-nav { width: 36px; height: 52px; font-size: 24px; }
+          #am-prev { left: 6px; }
+          #am-next { right: 6px; }
+          #am-bottombar { padding: 8px 10px 12px; gap: 6px; }
+        }
+      </style>
+
+      <div id="am-overlay" class="fit-contain">
+        <div id="am-topbar" class="am-chrome">
+          <button id="am-counter" type="button">1 / 1</button>
+          <span id="am-title"></span>
+          <div class="am-controls">
+            <button id="am-rtl" class="am-btn" type="button"></button>
+            <button id="am-spread" class="am-btn" type="button"></button>
+            <button id="am-fit" class="am-btn" type="button"></button>
+            <button id="am-play" class="am-btn" type="button"></button>
+            <button id="am-download" class="am-btn icon-btn" type="button">⬇</button>
+            <button id="am-fullscreen" class="am-btn icon-btn" type="button">⛶</button>
+            <button id="am-help" class="am-btn icon-btn" type="button">?</button>
+            <button id="am-close" class="am-btn icon-btn close-btn" type="button">✕</button>
+          </div>
+        </div>
+
+        <div id="am-stage">
+          <div id="am-inner">
+            <img id="am-img1" class="am-img" draggable="false" />
+            <img id="am-img2" class="am-img" draggable="false" />
+          </div>
+        </div>
+
+        <div id="am-spinner"></div>
+        <div id="am-error"></div>
+
+        <button id="am-prev" class="am-nav am-chrome" type="button">‹</button>
+        <button id="am-next" class="am-nav am-chrome" type="button">›</button>
+
+        <div id="am-scrub-bubble"></div>
+        <div id="am-bottombar" class="am-chrome">
+          <div id="am-scrubber-wrap">
+            <input id="am-scrubber" type="range" min="1" max="1" value="1" />
+          </div>
+          <div class="am-zoom-group">
+            <button id="am-zoom-out" class="am-zoom-btn" type="button">−</button>
+            <span id="am-zoom-label">100%</span>
+            <button id="am-zoom-in" class="am-zoom-btn" type="button">+</button>
+          </div>
+        </div>
+
+        <div id="am-jump-popover" class="am-popover">
+          <form id="am-jump-form">
+            <label id="am-jump-label" for="am-jump-input"></label>
+            <input id="am-jump-input" type="number" min="1" step="1" />
+            <button id="am-jump-submit" class="am-btn active" type="submit"></button>
+          </form>
+        </div>
+
+        <div id="am-help-popover" class="am-popover">
+          <h3 id="am-help-heading"></h3>
+          <div id="am-help-body"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(hostEl);
+
+    const q = (sel) => shadow.querySelector(sel);
+    els = {
+      overlay: q("#am-overlay"),
+      counter: q("#am-counter"),
+      title: q("#am-title"),
+      rtlBtn: q("#am-rtl"),
+      spreadBtn: q("#am-spread"),
+      fitBtn: q("#am-fit"),
+      playBtn: q("#am-play"),
+      downloadBtn: q("#am-download"),
+      fullscreenBtn: q("#am-fullscreen"),
+      helpBtn: q("#am-help"),
+      closeBtn: q("#am-close"),
+      stage: q("#am-stage"),
+      inner: q("#am-inner"),
+      img1: q("#am-img1"),
+      img2: q("#am-img2"),
+      spinner: q("#am-spinner"),
+      errorBanner: q("#am-error"),
+      prevBtn: q("#am-prev"),
+      nextBtn: q("#am-next"),
+      scrubberWrap: q("#am-scrubber-wrap"),
+      scrubber: q("#am-scrubber"),
+      scrubBubble: q("#am-scrub-bubble"),
+      zoomOutBtn: q("#am-zoom-out"),
+      zoomInBtn: q("#am-zoom-in"),
+      zoomLabel: q("#am-zoom-label"),
+      jumpPopover: q("#am-jump-popover"),
+      jumpForm: q("#am-jump-form"),
+      jumpLabel: q("#am-jump-label"),
+      jumpInput: q("#am-jump-input"),
+      jumpSubmit: q("#am-jump-submit"),
+      helpPopover: q("#am-help-popover"),
+      helpHeading: q("#am-help-heading"),
+      helpBody: q("#am-help-body"),
+    };
+
+    els.closeBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      closeLightbox();
+    });
+    els.counter.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggleJump();
+    });
+    els.rtlBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      state.rtl = !state.rtl;
+      writeStorage(STORAGE_KEYS.rtl, state.rtl);
+      updateDirectionUI();
+      bumpHud();
+    });
+    els.spreadBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      state.spread = !state.spread;
+      writeStorage(STORAGE_KEYS.spread, state.spread);
+      updateSpreadUI();
+      goTo(state.index);
+      bumpHud();
+    });
+    els.fitBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const idx = FIT_MODES.indexOf(state.fitMode);
+      state.fitMode = FIT_MODES[(idx + 1) % FIT_MODES.length];
+      writeStorage(STORAGE_KEYS.fit, state.fitMode);
+      resetZoom();
+      applyFitClass();
+      bumpHud();
+    });
+    els.playBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggleSlideshow();
+      bumpHud();
+    });
+    els.downloadBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      downloadCurrentImage();
+      bumpHud();
+    });
+    els.fullscreenBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggleFullscreen();
+      bumpHud();
+    });
+    els.helpBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggleHelp();
+    });
+    els.prevBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      stepByVisualSide("left");
+      bumpHud();
+    });
+    els.nextBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      stepByVisualSide("right");
+      bumpHud();
+    });
+    els.zoomOutBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      setZoom(state.zoom - 0.35);
+      bumpHud();
+    });
+    els.zoomInBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      setZoom(state.zoom + 0.35);
+      bumpHud();
+    });
+    els.zoomLabel.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      resetZoom();
+      bumpHud();
+    });
+
+    els.jumpForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const num = parseInt(els.jumpInput.value, 10);
+      if (Number.isFinite(num) && num >= 1 && num <= state.items.length) {
+        toggleJump(false);
+        goTo(num - 1);
+      }
+    });
+
+    els.scrubber.addEventListener("input", () => {
+      state.scrubbing = true;
+      const val = parseInt(els.scrubber.value, 10);
+      const item = state.items[val - 1];
+      els.scrubBubble.textContent = `${val} / ${state.items.length}${item && item.title ? ` — ${item.title}` : ""}`;
+      els.scrubBubble.style.display = "block";
+      bumpHud();
+    });
+    els.scrubber.addEventListener("change", () => {
+      state.scrubbing = false;
+      els.scrubBubble.style.display = "none";
+      const val = parseInt(els.scrubber.value, 10);
+      if (Number.isFinite(val) && val >= 1 && val <= state.items.length) {
+        goTo(val - 1);
+      }
+      bumpHud();
+    });
+
+    // Pan dragging when zoomed > 1x
+    els.stage.addEventListener("mousedown", (ev) => {
+      if (ev.button !== 0 || state.zoom <= 1.001) {
+        return;
+      }
+      isDragging = true;
+      didDragMove = false;
+      dragStartX = ev.clientX;
+      dragStartY = ev.clientY;
+      dragOriginX = state.panX;
+      dragOriginY = state.panY;
+      els.stage.classList.add("dragging");
+      ev.preventDefault();
+    });
+
+    // Double-click toggle zoom (1x <-> 2.5x)
+    els.stage.addEventListener("dblclick", (ev) => {
+      ev.stopPropagation();
+      if (state.zoom > 1.05) {
+        resetZoom();
+      } else {
+        setZoom(DOUBLE_TAP_ZOOM);
+      }
+      bumpHud();
+    });
+
+    // Single click zones: left/right turn pages, center toggles HUD, backdrop closes
+    els.stage.addEventListener("click", (ev) => {
+      if (didDragMove) {
+        didDragMove = false;
+        return;
+      }
+      if (state.helpOpen) {
+        toggleHelp(false);
+        return;
+      }
+      if (state.jumpOpen) {
+        toggleJump(false);
+        return;
+      }
+      if (state.zoom > 1.05) {
+        bumpHud();
+        return;
+      }
+      const w = window.innerWidth;
+      const x = ev.clientX;
+      if (x < w * 0.22) {
+        stepByVisualSide("left");
+        bumpHud();
+      } else if (x > w * 0.78) {
+        stepByVisualSide("right");
+        bumpHud();
+      } else {
+        if (state.hudVisible) {
+          setHudVisible(false);
+          if (hudTimer) {
+            clearTimeout(hudTimer);
+            hudTimer = null;
+          }
+        } else {
+          bumpHud();
+        }
+      }
+    });
+
+    // Mouse wheel zoom (Ctrl/Meta + wheel always zooms; plain wheel zooms when not scrolling)
+    els.stage.addEventListener(
+      "wheel",
+      (ev) => {
+        if (!state.open) {
+          return;
+        }
+        const scrollable =
+          (state.fitMode === "fit_width" || state.fitMode === "original") &&
+          !ev.ctrlKey &&
+          !ev.metaKey;
+        if (scrollable) {
+          return;
+        }
+        ev.preventDefault();
+        const factor = ev.deltaY < 0 ? 0.22 : -0.22;
+        setZoom(state.zoom + factor);
+        bumpHud();
+      },
+      { passive: false }
+    );
+
+    // Touch swipe + double-tap zoom
+    els.overlay.addEventListener(
+      "touchstart",
+      (ev) => {
+        if (ev.touches.length !== 1) {
+          touchTracking = false;
+          return;
+        }
+        touchTracking = true;
+        touchStartX = ev.touches[0].clientX;
+        touchStartY = ev.touches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    els.overlay.addEventListener(
+      "touchend",
+      (ev) => {
+        if (!touchTracking || ev.changedTouches.length !== 1) {
+          touchTracking = false;
+          return;
+        }
+        touchTracking = false;
+        const dx = ev.changedTouches[0].clientX - touchStartX;
+        const dy = ev.changedTouches[0].clientY - touchStartY;
+
+        if (state.zoom <= 1.05 && Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          if (dx < 0) {
+            stepByVisualSide("right");
+          } else {
+            stepByVisualSide("left");
+          }
+          bumpHud();
+          return;
+        }
+
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+          const now = Date.now();
+          if (now - lastTapTime < 280) {
+            lastTapTime = 0;
+            if (state.zoom > 1.05) {
+              resetZoom();
+            } else {
+              setZoom(DOUBLE_TAP_ZOOM);
+            }
+            bumpHud();
+          } else {
+            lastTapTime = now;
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    applyLocalizedUI();
+    applyFitClass();
+  }
+
+  function openLightbox({ hass, items, startIndex, initialUrl }) {
+    ensureOverlay();
+    state.hass = hass;
+    state.items = items;
+    state.index = startIndex;
+    state.urlCache = new Map();
+    state.sizeCache = new Map();
+    state.currentUrl = initialUrl || null;
+    if (initialUrl && items[startIndex]) {
+      state.urlCache.set(items[startIndex].media_content_id, Promise.resolve(initialUrl));
+    }
+    state.open = true;
+
+    applyLocalizedUI();
+    applyFitClass();
+    hostEl.style.display = "block";
+    window.addEventListener("keydown", handleKeyDown, true);
+    window.addEventListener("mousemove", handleMouseMove, true);
+    window.addEventListener("mouseup", handleMouseUp, true);
+
+    syncBackendConfig(hass);
+    bumpHud();
+    goTo(startIndex);
+  }
+
+  window.addEventListener(
+    "show-dialog",
+    (ev) => {
+      const detail = ev.detail;
+      if (
+        !detail ||
+        detail.dialogTag !== "hui-dialog-web-browser-play-media" ||
+        !detail.dialogParams ||
+        typeof detail.dialogParams.sourceType !== "string" ||
+        !detail.dialogParams.sourceType.startsWith("image/")
+      ) {
+        return;
+      }
+
+      const panel = findMediaBrowserPanel(ev);
+      if (!panel) {
+        return;
+      }
+
+      const currentItem = panel._currentItem;
+      const children =
+        currentItem && Array.isArray(currentItem.children)
+          ? currentItem.children.filter(isImageItem)
+          : [];
+
+      const clickedTitle = detail.dialogParams.title;
+      const sourceUrl = detail.dialogParams.sourceUrl;
+
+      let items = children;
+      let startIndex = -1;
+
+      if (items.length > 0) {
+        let decodedPath = "";
+        try {
+          decodedPath = decodeURIComponent(
+            new URL(sourceUrl, window.location.origin).pathname
+          );
+        } catch {
+          decodedPath = "";
+        }
+        if (decodedPath) {
+          startIndex = items.findIndex((item) => {
+            const rel = (item.media_content_id || "").replace(
+              /^media-source:\/\/[^/]+\//,
+              ""
+            );
+            return (
+              rel &&
+              (decodedPath === `/api/archive_media/item/${rel}` ||
+                decodedPath.endsWith(`/${rel}`))
+            );
+          });
+        }
+        if (startIndex === -1) {
+          startIndex = items.findIndex((item) => item.title === clickedTitle);
+        }
+        if (startIndex === -1) {
+          startIndex = 0;
+        }
+      } else {
+        items = [
+          {
+            media_content_id: sourceUrl,
+            title: clickedTitle || "",
+            media_content_type: detail.dialogParams.sourceType,
+            can_play: true,
+          },
+        ];
+        startIndex = 0;
+      }
+
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+
+      openLightbox({
+        hass: panel.hass,
+        items,
+        startIndex,
+        initialUrl: sourceUrl,
+      });
+    },
+    true
+  );
+})();

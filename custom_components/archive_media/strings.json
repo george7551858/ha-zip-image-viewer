@@ -1,0 +1,258 @@
+{
+  "title": "Archive Media",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Archive Media",
+        "description": "Add your first local folder containing images or CBZ/ZIP/CBR/RAR/CBT/TAR archives.",
+        "data": {
+          "name": "Display name",
+          "folder_id": "Folder ID (optional)",
+          "path": "Folder path",
+          "cover_depth": "Folder cover scan depth",
+          "show_in_root": "Show in root media list"
+        },
+        "data_description": {
+          "name": "Name shown in Home Assistant Media Browser.",
+          "folder_id": "Stable identifier used in media-source URIs. Leave blank to derive from the folder name.",
+          "path": "Absolute filesystem path to the directory on this host.",
+          "cover_depth": "0 disables folder covers; 1 scans direct images; 2+ peeks into child archives and subfolders.",
+          "show_in_root": "Display this folder directly at the top level of Archive Media."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Archive Media",
+        "description": "Update primary display and default reading preferences.",
+        "data": {
+          "name": "Display name",
+          "sort_order": "Default folder sort order",
+          "default_reading_direction": "Default reading direction"
+        },
+        "data_description": {
+          "name": "Name shown in Home Assistant Media Browser.",
+          "sort_order": "Sorting applied to subfolders, archives, and standalone images.",
+          "default_reading_direction": "Initial page-turn direction for the image lightbox."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Please enter an absolute directory path.",
+      "path_not_found": "The specified directory does not exist or cannot be accessed.",
+      "invalid_folder_id": "Folder ID cannot contain slashes, null bytes, or '.' / '..'."
+    },
+    "abort": {
+      "already_configured": "Archive Media is already configured. Use Configure to manage folders and options.",
+      "reconfigure_successful": "Reconfiguration completed successfully."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Archive Media",
+        "description": "Configured folders ({folder_count}):\n{folder_list}\n\nChoose an action below:",
+        "menu_options": {
+          "add_folder": "Add media folder",
+          "edit_folder": "Edit media folder",
+          "remove_folder": "Remove media folder",
+          "display_settings": "Display & reading settings",
+          "performance_settings": "Performance & cache settings"
+        }
+      },
+      "add_folder": {
+        "title": "Add media folder",
+        "description": "Mount a new local folder into Archive Media.",
+        "data": {
+          "folder_id": "Folder ID (optional)",
+          "label": "Display label (optional)",
+          "path": "Folder path",
+          "cover_depth": "Folder cover scan depth",
+          "show_in_root": "Show in root media list"
+        },
+        "data_description": {
+          "folder_id": "Unique stable identifier. Leave blank to derive from the directory name.",
+          "label": "Friendly name displayed in Media Browser.",
+          "path": "Absolute filesystem path to the directory on this host.",
+          "cover_depth": "0 disables folder covers; 1 scans direct images; 2+ peeks into child archives and subfolders.",
+          "show_in_root": "Display this folder directly at the top level of Archive Media."
+        }
+      },
+      "edit_folder": {
+        "title": "Edit media folder",
+        "description": "Select the folder you want to modify.",
+        "data": {
+          "folder_id": "Folder"
+        }
+      },
+      "edit_folder_detail": {
+        "title": "Edit folder details",
+        "description": "Editing folder `{folder_id}` (ID stays fixed to preserve media-source URIs).",
+        "data": {
+          "label": "Display label",
+          "path": "Folder path",
+          "cover_depth": "Folder cover scan depth",
+          "show_in_root": "Show in root media list"
+        },
+        "data_description": {
+          "label": "Friendly name displayed in Media Browser.",
+          "path": "Absolute filesystem path to the directory on this host.",
+          "cover_depth": "0 disables folder covers; 1 scans direct images; 2+ peeks into child archives and subfolders.",
+          "show_in_root": "Display this folder directly at the top level of Archive Media."
+        }
+      },
+      "remove_folder": {
+        "title": "Remove media folder",
+        "description": "Select a configured folder to remove. Files on disk will not be deleted.",
+        "data": {
+          "folder_id": "Folder"
+        }
+      },
+      "display_settings": {
+        "title": "Display & reading settings",
+        "description": "Customize how items are listed and opened in the lightbox reader.",
+        "data": {
+          "name": "Display name",
+          "sort_order": "Folder & archive sort order",
+          "default_reading_direction": "Default reading direction",
+          "default_fit_mode": "Default image fit mode",
+          "show_hidden_files": "Show hidden files (dotfiles)"
+        },
+        "data_description": {
+          "name": "Name shown in Home Assistant Media Browser.",
+          "sort_order": "Pages inside archives always keep natural ascending order.",
+          "default_reading_direction": "Default direction when opening the lightbox without a local override.",
+          "default_fit_mode": "Default image scaling mode when opening the lightbox.",
+          "show_hidden_files": "Include files and folders starting with a dot."
+        }
+      },
+      "performance_settings": {
+        "title": "Performance & cache settings",
+        "description": "Tune thumbnail generation, lightbox preloading, and in-memory LRU caches.",
+        "data": {
+          "enable_thumbnails": "Enable WebP thumbnails",
+          "thumbnail_size": "Thumbnail max dimension",
+          "preload_pages": "Pages to preload ahead",
+          "archive_cache_size": "Archive index cache size",
+          "cover_max_subdirs": "Max subfolders to scan for covers"
+        },
+        "data_description": {
+          "enable_thumbnails": "Generate resized WebP thumbnails for faster Media Browser scrolling. The lightbox always loads full-resolution originals.",
+          "thumbnail_size": "Maximum width or height of generated thumbnails in pixels.",
+          "preload_pages": "Number of upcoming pages preloaded silently by the lightbox.",
+          "archive_cache_size": "Maximum number of archive file listings cached in memory.",
+          "cover_max_subdirs": "Limit subdirectories checked per level when finding a folder cover."
+        }
+      }
+    },
+    "error": {
+      "not_absolute_path": "Please enter an absolute directory path.",
+      "path_not_found": "The specified directory does not exist or cannot be accessed.",
+      "invalid_folder_id": "Folder ID cannot contain slashes, null bytes, or '.' / '..'.",
+      "folder_id_exists": "A folder with this ID already exists.",
+      "cannot_remove_last_folder": "At least one media folder must remain configured."
+    },
+    "abort": {
+      "no_folders": "No folders are currently configured.",
+      "cannot_remove_last_folder": "Cannot remove the last remaining media folder."
+    }
+  },
+  "selector": {
+    "sort_order": {
+      "options": {
+        "natural_asc": "Name (natural ascending, A→Z)",
+        "natural_desc": "Name (natural descending, Z→A)",
+        "mtime_desc": "Modified date (newest first)",
+        "mtime_asc": "Modified date (oldest first)"
+      }
+    },
+    "reading_direction": {
+      "options": {
+        "ltr": "Left to right (standard)",
+        "rtl": "Right to left (manga)"
+      }
+    },
+    "fit_mode": {
+      "options": {
+        "contain": "Fit screen",
+        "fit_width": "Fit width (webtoon scroll)",
+        "fit_height": "Fit height",
+        "original": "Original size (1:1)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "configured_folders": {
+        "name": "Accessible folders"
+      },
+      "cached_archives": {
+        "name": "Cached archives"
+      },
+      "cached_thumbnails": {
+        "name": "Cached thumbnails"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "Clear cache"
+      },
+      "rescan_folders": {
+        "name": "Rescan folders"
+      }
+    }
+  },
+  "services": {
+    "clear_cache": {
+      "name": "Clear cache",
+      "description": "Clears all cached archive listings, folder covers, and WebP thumbnails."
+    },
+    "rescan_folders": {
+      "name": "Rescan folders",
+      "description": "Clears all caches and re-verifies accessibility of all configured folders."
+    }
+  },
+  "issues": {
+    "folder_not_found": {
+      "title": "Media folder unavailable: {folder_id}",
+      "description": "The configured folder `{folder_id}` at `{path}` does not exist or is currently inaccessible (for example, an unmounted external drive). Mount the drive or update the path in Archive Media settings, then press Rescan folders."
+    },
+    "rar_tool_missing": {
+      "title": "RAR extraction tool not found",
+      "description": "Archive Media encountered a `.cbr` or `.rar` archive, but no supported extractor (`unrar`, `unar`, `7z`, or `7zz`) was found on the host. Install one of these tools to browse RAR/CBR archives."
+    }
+  },
+  "exceptions": {
+    "unknown_domain": {
+      "message": "Unknown media source domain."
+    },
+    "invalid_identifier": {
+      "message": "Invalid media identifier."
+    },
+    "path_traversal_denied": {
+      "message": "Path traversal is not allowed."
+    },
+    "path_outside_root": {
+      "message": "Path is outside the allowed root directory."
+    },
+    "unknown_folder": {
+      "message": "Unknown media folder: {folder_id}."
+    },
+    "path_not_found": {
+      "message": "Path does not exist: {path}."
+    },
+    "folder_not_found": {
+      "message": "Folder `{folder_id}` does not exist or is inaccessible: {path}."
+    },
+    "entry_not_found": {
+      "message": "Image entry not found in archive: {entry}."
+    },
+    "unsupported_file_type": {
+      "message": "Unsupported image file type."
+    },
+    "not_a_playable_file": {
+      "message": "The selected item is not a playable image file."
+    },
+    "directory_read_error": {
+      "message": "Unable to read directory: {error}."
+    }
+  }
+}
