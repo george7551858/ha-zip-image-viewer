@@ -1,4 +1,4 @@
-"""Diagnostics support for Archive Media."""
+"""Diagnostics support for Zip Image Viewer."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from . import ArchiveMediaConfigEntry
+from . import ZipImageViewerConfigEntry
 from .const import FRONTEND_VERSION
 from .media_source import HAS_PILLOW
 
@@ -26,9 +26,9 @@ def _redact_value(value: Any) -> Any:
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: ArchiveMediaConfigEntry
+    hass: HomeAssistant, entry: ZipImageViewerConfigEntry
 ) -> dict[str, Any]:
-    """Return diagnostics for an Archive Media config entry."""
+    """Return diagnostics for an Zip Image Viewer config entry."""
     manager = entry.runtime_data
     folders_diag = [
         {

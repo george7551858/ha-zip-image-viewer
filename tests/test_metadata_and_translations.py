@@ -9,7 +9,7 @@ import re
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-COMP_DIR = REPO_ROOT / "custom_components" / "archive_media"
+COMP_DIR = REPO_ROOT / "custom_components" / "zip_image_viewer"
 EXPECTED_LANGS = ("en", "zh-Hant", "zh-Hans", "ja", "ko", "de", "fr", "es")
 PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z0-9_]+)\}")
 
@@ -33,7 +33,7 @@ def test_manifest_hassfest_key_order_and_fields() -> None:
     assert keys[2:] == sorted(keys[2:]), (
         f"Manifest keys after domain/name must be sorted alphabetically: {keys[2:]}"
     )
-    assert manifest["domain"] == "archive_media"
+    assert manifest["domain"] == "zip_image_viewer"
     assert manifest["name"] == "Zip Image Viewer"
     assert manifest["config_flow"] is True
     assert manifest["single_config_entry"] is True

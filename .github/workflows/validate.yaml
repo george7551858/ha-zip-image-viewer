@@ -40,7 +40,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install homeassistant "rarfile>=4.2" pillow pytest pytest-asyncio pytest-cov pytest-aiohttp
       - name: Run pytest with branch coverage
-        run: pytest --cov=custom_components.archive_media --cov-report=term-missing
+        run: pytest --cov=custom_components.zip_image_viewer --cov-report=term-missing
 
   test-frontend:
     name: Frontend Lightbox Tests

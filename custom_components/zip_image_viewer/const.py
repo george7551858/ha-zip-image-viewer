@@ -1,10 +1,10 @@
-"""Constants for the Archive Media integration."""
+"""Constants for the Zip Image Viewer integration."""
 
 from __future__ import annotations
 
 from homeassistant.const import Platform
 
-DOMAIN = "archive_media"
+DOMAIN = "zip_image_viewer"
 FRONTEND_VERSION = "1.0.0"
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
@@ -44,11 +44,11 @@ SORT_ORDERS: tuple[str, ...] = (
 )
 
 # Lightbox scope options
-LIGHTBOX_SCOPE_ARCHIVE_MEDIA = "archive_media"
+LIGHTBOX_SCOPE_ZIP_IMAGE_VIEWER = "zip_image_viewer"
 LIGHTBOX_SCOPE_ALL = "all"
 LIGHTBOX_SCOPE_DISABLED = "disabled"
 LIGHTBOX_SCOPES: tuple[str, ...] = (
-    LIGHTBOX_SCOPE_ARCHIVE_MEDIA,
+    LIGHTBOX_SCOPE_ZIP_IMAGE_VIEWER,
     LIGHTBOX_SCOPE_ALL,
     LIGHTBOX_SCOPE_DISABLED,
 )
@@ -76,7 +76,7 @@ DEFAULT_ROOT_DIR = "/media"
 DEFAULT_COVER_DEPTH = 1
 DEFAULT_SHOW_IN_ROOT = True
 DEFAULT_SORT_ORDER = SORT_NATURAL_ASC
-DEFAULT_LIGHTBOX_SCOPE = LIGHTBOX_SCOPE_ARCHIVE_MEDIA
+DEFAULT_LIGHTBOX_SCOPE = LIGHTBOX_SCOPE_ZIP_IMAGE_VIEWER
 DEFAULT_READING_DIRECTION = READING_LTR
 DEFAULT_FIT_MODE = FIT_CONTAIN
 DEFAULT_SHOW_HIDDEN = False

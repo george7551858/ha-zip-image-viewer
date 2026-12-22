@@ -168,7 +168,7 @@
   "selector": {
     "lightbox_scope": {
       "options": {
-        "archive_media": "구성된 폴더만 (이 통합 구성요소 내)",
+        "zip_image_viewer": "구성된 폴더만 (이 통합 구성요소 내)",
         "all": "전체 (다른 미디어 폴더 포함)",
         "disabled": "사용 안 함"
       }

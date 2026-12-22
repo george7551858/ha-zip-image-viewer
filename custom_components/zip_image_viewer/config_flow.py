@@ -1,4 +1,4 @@
-"""Config flow and options flow for Archive Media."""
+"""Config flow and options flow for Zip Image Viewer."""
 
 from __future__ import annotations
 
@@ -181,8 +181,8 @@ def _build_folder_schema(
     return vol.Schema(fields)
 
 
-class ArchiveMediaConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle config flow for Archive Media."""
+class ZipImageViewerConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Handle config flow for Zip Image Viewer."""
 
     VERSION = 1
     MINOR_VERSION = 1
@@ -406,13 +406,13 @@ class ArchiveMediaConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(
         config_entry: ConfigEntry,
-    ) -> ArchiveMediaOptionsFlow:
-        """Return the Archive Media options flow."""
-        return ArchiveMediaOptionsFlow()
+    ) -> ZipImageViewerOptionsFlow:
+        """Return the Zip Image Viewer options flow."""
+        return ZipImageViewerOptionsFlow()
 
 
-class ArchiveMediaOptionsFlow(OptionsFlowWithReload):
-    """Handle Archive Media multi-step options menu."""
+class ZipImageViewerOptionsFlow(OptionsFlowWithReload):
+    """Handle Zip Image Viewer multi-step options menu."""
 
     _edit_folder_id: str | None = None
 

@@ -168,7 +168,7 @@
   "selector": {
     "lightbox_scope": {
       "options": {
-        "archive_media": "已設定的資料夾（本整合套件中）",
+        "zip_image_viewer": "已設定的資料夾（本整合套件中）",
         "all": "全部（包含其他媒體資料夾）",
         "disabled": "不使用"
       }

@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for Archive Media tests."""
+"""Shared pytest fixtures for Zip Image Viewer tests."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import zipfile
 from PIL import Image
 import pytest
 
-from custom_components.archive_media import media_source as am_ms
+from custom_components.zip_image_viewer import media_source as ziv_ms
 
 
 def make_png_bytes(
@@ -170,7 +170,7 @@ async def fake_hass(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
 
     # Patch async_sign_path to deterministic test signature
     monkeypatch.setattr(
-        am_ms,
+        ziv_ms,
         "async_sign_path",
         lambda _hass, url, _exp: f"{url}?authSig=test_token",
     )
@@ -187,9 +187,9 @@ async def fake_hass(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     def _delete_issue(_hass: Any, domain: str, issue_id: str) -> None:
         fake_issue_reg.issues.pop((domain, issue_id), None)
 
-    monkeypatch.setattr(am_ms.ir, "async_get", lambda _h: fake_issue_reg)
-    monkeypatch.setattr(am_ms.ir, "async_create_issue", _create_issue)
-    monkeypatch.setattr(am_ms.ir, "async_delete_issue", _delete_issue)
+    monkeypatch.setattr(ziv_ms.ir, "async_get", lambda _h: fake_issue_reg)
+    monkeypatch.setattr(ziv_ms.ir, "async_create_issue", _create_issue)
+    monkeypatch.setattr(ziv_ms.ir, "async_delete_issue", _delete_issue)
     hass._issue_reg = fake_issue_reg
 
     return hass

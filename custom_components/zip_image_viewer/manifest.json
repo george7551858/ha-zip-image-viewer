@@ -1,14 +1,14 @@
 {
-  "domain": "archive_media",
+  "domain": "zip_image_viewer",
   "name": "Zip Image Viewer",
   "codeowners": ["@george7551858"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "media_source"],
-  "documentation": "https://github.com/george7551858/ha-archive-media",
+  "documentation": "https://github.com/george7551858/ha-zip-image-viewer",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/george7551858/ha-archive-media/issues",
-  "loggers": ["custom_components.archive_media", "rarfile"],
+  "issue_tracker": "https://github.com/george7551858/ha-zip-image-viewer/issues",
+  "loggers": ["custom_components.zip_image_viewer", "rarfile"],
   "requirements": ["rarfile>=4.2"],
   "single_config_entry": true,
   "version": "1.0.0"

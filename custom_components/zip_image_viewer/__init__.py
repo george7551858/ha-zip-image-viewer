@@ -1,4 +1,4 @@
-"""Archive Media integration for browsing images inside CBZ/ZIP/CBR/RAR/CBT/TAR archives."""
+"""Zip Image Viewer integration for browsing images inside CBZ/ZIP/CBR/RAR/CBT/TAR archives."""
 
 from __future__ import annotations
 
@@ -34,13 +34,13 @@ from .const import (
     WS_TYPE_GET_CONFIG,
 )
 from .media_source import (
-    ArchiveMediaManager,
-    ArchiveMediaThumbView,
-    ArchiveMediaView,
+    ZipImageViewerManager,
+    ZipImageViewerThumbView,
+    ZipImageViewerView,
     build_runtime_settings,
 )
 
-type ArchiveMediaConfigEntry = ConfigEntry[ArchiveMediaManager]
+type ZipImageViewerConfigEntry = ConfigEntry[ZipImageViewerManager]
 
 _GLOBAL_READY_KEY = f"{DOMAIN}_global_ready"
 
@@ -81,23 +81,23 @@ def ws_get_config(
     msg: dict[str, Any],
 ) -> None:
     """Return frontend lightbox configuration defaults."""
-    manager: ArchiveMediaManager | None = hass.data.get(DOMAIN)
+    manager: ZipImageViewerManager | None = hass.data.get(DOMAIN)
     payload = manager.get_ws_config() if manager is not None else {}
     connection.send_result(msg["id"], payload)
 
 
-async def _async_ensure_global_setup(hass: HomeAssistant) -> ArchiveMediaManager:
+async def _async_ensure_global_setup(hass: HomeAssistant) -> ZipImageViewerManager:
     """Idempotently set up singleton manager, HTTP views, JS module, WS, and services."""
-    manager: ArchiveMediaManager | None = hass.data.get(DOMAIN)
+    manager: ZipImageViewerManager | None = hass.data.get(DOMAIN)
     if manager is None:
-        manager = ArchiveMediaManager(hass, build_runtime_settings())
+        manager = ZipImageViewerManager(hass, build_runtime_settings())
         hass.data[DOMAIN] = manager
 
     if hass.data.get(_GLOBAL_READY_KEY):
         return manager
 
-    hass.http.register_view(ArchiveMediaView(hass, manager))
-    hass.http.register_view(ArchiveMediaThumbView(hass, manager))
+    hass.http.register_view(ZipImageViewerView(hass, manager))
+    hass.http.register_view(ZipImageViewerThumbView(hass, manager))
 
     js_path = Path(__file__).parent / "frontend" / "media-lightbox.js"
     if await hass.async_add_executor_job(js_path.is_file):
@@ -109,12 +109,12 @@ async def _async_ensure_global_setup(hass: HomeAssistant) -> ArchiveMediaManager
     websocket_api.async_register_command(hass, ws_get_config)
 
     async def _handle_clear_cache(_call: ServiceCall) -> None:
-        mgr: ArchiveMediaManager | None = hass.data.get(DOMAIN)
+        mgr: ZipImageViewerManager | None = hass.data.get(DOMAIN)
         if mgr is not None:
             await mgr.async_clear_caches()
 
     async def _handle_rescan_folders(_call: ServiceCall) -> None:
-        mgr: ArchiveMediaManager | None = hass.data.get(DOMAIN)
+        mgr: ZipImageViewerManager | None = hass.data.get(DOMAIN)
         if mgr is not None:
             await mgr.async_rescan_folders()
 
@@ -130,7 +130,7 @@ async def _async_ensure_global_setup(hass: HomeAssistant) -> ArchiveMediaManager
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up Archive Media and trigger one-time YAML import if needed."""
+    """Set up Zip Image Viewer and trigger one-time YAML import if needed."""
     manager = await _async_ensure_global_setup(hass)
 
     yaml_conf: dict[str, Any] | None = config.get(DOMAIN)
@@ -148,9 +148,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ArchiveMediaConfigEntry
+    hass: HomeAssistant, entry: ZipImageViewerConfigEntry
 ) -> bool:
-    """Set up Archive Media from a config entry."""
+    """Set up Zip Image Viewer from a config entry."""
     manager = await _async_ensure_global_setup(hass)
     settings = build_runtime_settings(data=entry.data, options=entry.options)
     manager.apply_settings(settings, entry_id=entry.entry_id)
@@ -162,12 +162,12 @@ async def async_setup_entry(
 
 
 async def async_unload_entry(
-    hass: HomeAssistant, entry: ArchiveMediaConfigEntry
+    hass: HomeAssistant, entry: ZipImageViewerConfigEntry
 ) -> bool:
-    """Unload an Archive Media config entry."""
+    """Unload an Zip Image Viewer config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
-        manager: ArchiveMediaManager | None = hass.data.get(DOMAIN)
+        manager: ZipImageViewerManager | None = hass.data.get(DOMAIN)
         if manager is not None:
             manager.clear_all_issues()
             if manager.entry_id == entry.entry_id:

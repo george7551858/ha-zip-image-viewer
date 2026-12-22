@@ -5,7 +5,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.coverage.run]
-source = ["custom_components/archive_media"]
+source = ["custom_components/zip_image_viewer"]
 branch = true
 
 [tool.coverage.report]

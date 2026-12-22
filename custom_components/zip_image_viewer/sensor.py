@@ -1,4 +1,4 @@
-"""Diagnostic sensors for Archive Media."""
+"""Diagnostic sensors for Zip Image Viewer."""
 
 from __future__ import annotations
 
@@ -11,29 +11,29 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import ArchiveMediaConfigEntry
+from . import ZipImageViewerConfigEntry
 from .const import DOMAIN, FRONTEND_VERSION
-from .media_source import HAS_PILLOW, ArchiveMediaManager
+from .media_source import HAS_PILLOW, ZipImageViewerManager
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ArchiveMediaConfigEntry,
+    entry: ZipImageViewerConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Archive Media diagnostic sensors."""
+    """Set up Zip Image Viewer diagnostic sensors."""
     manager = entry.runtime_data
     async_add_entities(
         [
-            ArchiveMediaFoldersSensor(entry, manager),
-            ArchiveMediaCachedArchivesSensor(entry, manager),
-            ArchiveMediaCachedThumbnailsSensor(entry, manager),
+            ZipImageViewerFoldersSensor(entry, manager),
+            ZipImageViewerCachedArchivesSensor(entry, manager),
+            ZipImageViewerCachedThumbnailsSensor(entry, manager),
         ]
     )
 
 
-class _ArchiveMediaBaseSensor(SensorEntity):
-    """Base diagnostic sensor tied to the Archive Media service device."""
+class _ZipImageViewerBaseSensor(SensorEntity):
+    """Base diagnostic sensor tied to the Zip Image Viewer service device."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
@@ -42,8 +42,8 @@ class _ArchiveMediaBaseSensor(SensorEntity):
 
     def __init__(
         self,
-        entry: ArchiveMediaConfigEntry,
-        manager: ArchiveMediaManager,
+        entry: ZipImageViewerConfigEntry,
+        manager: ZipImageViewerManager,
         key: str,
     ) -> None:
         """Initialize the base sensor."""
@@ -70,11 +70,11 @@ class _ArchiveMediaBaseSensor(SensorEntity):
         self.async_write_ha_state()
 
 
-class ArchiveMediaFoldersSensor(_ArchiveMediaBaseSensor):
+class ZipImageViewerFoldersSensor(_ZipImageViewerBaseSensor):
     """Sensor reporting accessible configured media folders."""
 
     def __init__(
-        self, entry: ArchiveMediaConfigEntry, manager: ArchiveMediaManager
+        self, entry: ZipImageViewerConfigEntry, manager: ZipImageViewerManager
     ) -> None:
         """Initialize configured folders sensor."""
         super().__init__(entry, manager, "configured_folders")
@@ -102,11 +102,11 @@ class ArchiveMediaFoldersSensor(_ArchiveMediaBaseSensor):
         }
 
 
-class ArchiveMediaCachedArchivesSensor(_ArchiveMediaBaseSensor):
+class ZipImageViewerCachedArchivesSensor(_ZipImageViewerBaseSensor):
     """Sensor reporting cached archive index entries."""
 
     def __init__(
-        self, entry: ArchiveMediaConfigEntry, manager: ArchiveMediaManager
+        self, entry: ZipImageViewerConfigEntry, manager: ZipImageViewerManager
     ) -> None:
         """Initialize cached archives sensor."""
         super().__init__(entry, manager, "cached_archives")
@@ -125,11 +125,11 @@ class ArchiveMediaCachedArchivesSensor(_ArchiveMediaBaseSensor):
         }
 
 
-class ArchiveMediaCachedThumbnailsSensor(_ArchiveMediaBaseSensor):
+class ZipImageViewerCachedThumbnailsSensor(_ZipImageViewerBaseSensor):
     """Sensor reporting cached WebP thumbnails."""
 
     def __init__(
-        self, entry: ArchiveMediaConfigEntry, manager: ArchiveMediaManager
+        self, entry: ZipImageViewerConfigEntry, manager: ZipImageViewerManager
     ) -> None:
         """Initialize cached thumbnails sensor."""
         super().__init__(entry, manager, "cached_thumbnails")

@@ -1,4 +1,4 @@
-"""Action button entities for Archive Media."""
+"""Action button entities for Zip Image Viewer."""
 
 from __future__ import annotations
 
@@ -8,36 +8,36 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import ArchiveMediaConfigEntry
+from . import ZipImageViewerConfigEntry
 from .const import DOMAIN, FRONTEND_VERSION
-from .media_source import ArchiveMediaManager
+from .media_source import ZipImageViewerManager
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ArchiveMediaConfigEntry,
+    entry: ZipImageViewerConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Archive Media action buttons."""
+    """Set up Zip Image Viewer action buttons."""
     manager = entry.runtime_data
     async_add_entities(
         [
-            ArchiveMediaClearCacheButton(entry, manager),
-            ArchiveMediaRescanFoldersButton(entry, manager),
+            ZipImageViewerClearCacheButton(entry, manager),
+            ZipImageViewerRescanFoldersButton(entry, manager),
         ]
     )
 
 
-class _ArchiveMediaBaseButton(ButtonEntity):
-    """Base action button tied to the Archive Media service device."""
+class _ZipImageViewerBaseButton(ButtonEntity):
+    """Base action button tied to the Zip Image Viewer service device."""
 
     _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
         self,
-        entry: ArchiveMediaConfigEntry,
-        manager: ArchiveMediaManager,
+        entry: ZipImageViewerConfigEntry,
+        manager: ZipImageViewerManager,
         key: str,
     ) -> None:
         """Initialize base button."""
@@ -53,11 +53,11 @@ class _ArchiveMediaBaseButton(ButtonEntity):
         )
 
 
-class ArchiveMediaClearCacheButton(_ArchiveMediaBaseButton):
-    """Button to clear Archive Media archive, cover, and thumbnail caches."""
+class ZipImageViewerClearCacheButton(_ZipImageViewerBaseButton):
+    """Button to clear Zip Image Viewer archive, cover, and thumbnail caches."""
 
     def __init__(
-        self, entry: ArchiveMediaConfigEntry, manager: ArchiveMediaManager
+        self, entry: ZipImageViewerConfigEntry, manager: ZipImageViewerManager
     ) -> None:
         """Initialize clear cache button."""
         super().__init__(entry, manager, "clear_cache")
@@ -67,11 +67,11 @@ class ArchiveMediaClearCacheButton(_ArchiveMediaBaseButton):
         await self._manager.async_clear_caches()
 
 
-class ArchiveMediaRescanFoldersButton(_ArchiveMediaBaseButton):
+class ZipImageViewerRescanFoldersButton(_ZipImageViewerBaseButton):
     """Button to clear caches and rescan configured folders and repairs."""
 
     def __init__(
-        self, entry: ArchiveMediaConfigEntry, manager: ArchiveMediaManager
+        self, entry: ZipImageViewerConfigEntry, manager: ZipImageViewerManager
     ) -> None:
         """Initialize rescan folders button."""
         super().__init__(entry, manager, "rescan_folders")

@@ -5,18 +5,18 @@
  * scrubber & page jump, slideshow, fullscreen, download, and shortcuts help.
  */
 (() => {
-  if (window.__archiveMediaLightboxInstalled) {
+  if (window.__zipImageViewerLightboxInstalled) {
     return;
   }
-  window.__archiveMediaLightboxInstalled = true;
+  window.__zipImageViewerLightboxInstalled = true;
 
   const STORAGE_KEYS = {
-    rtl: "archive_media_lightbox_rtl",
-    spread: "archive_media_lightbox_spread",
-    fit: "archive_media_lightbox_fit",
-    scope: "archive_media_lightbox_scope",
+    rtl: "zip_image_viewer_lightbox_rtl",
+    spread: "zip_image_viewer_lightbox_spread",
+    fit: "zip_image_viewer_lightbox_fit",
+    scope: "zip_image_viewer_lightbox_scope",
   };
-  const VALID_SCOPES = ["archive_media", "all", "disabled"];
+  const VALID_SCOPES = ["zip_image_viewer", "all", "disabled"];
   const CONFIG_SYNC_TTL_MS = 5000;
   const FIT_MODES = ["contain", "fit_width", "fit_height", "original"];
   const SWIPE_THRESHOLD_PX = 44;
@@ -432,7 +432,7 @@
     fitMode: FIT_MODES.includes(readStorage(STORAGE_KEYS.fit)) ? readStorage(STORAGE_KEYS.fit) : "contain",
     lightboxScope: VALID_SCOPES.includes(readStorage(STORAGE_KEYS.scope))
       ? readStorage(STORAGE_KEYS.scope)
-      : "archive_media",
+      : "zip_image_viewer",
     preloadPages: 2,
     zoom: 1,
     panX: 0,
@@ -481,22 +481,22 @@
     return null;
   }
 
-  function isArchiveMediaContext(currentItem, sourceUrl) {
+  function isZipImageViewerContext(currentItem, sourceUrl) {
     if (
       currentItem &&
       typeof currentItem.media_content_id === "string" &&
-      currentItem.media_content_id.startsWith("media-source://archive_media")
+      currentItem.media_content_id.startsWith("media-source://zip_image_viewer")
     ) {
       return true;
     }
     if (typeof sourceUrl === "string") {
       try {
         const pathname = new URL(sourceUrl, window.location.origin).pathname;
-        if (pathname.startsWith("/api/archive_media/")) {
+        if (pathname.startsWith("/api/zip_image_viewer/")) {
           return true;
         }
       } catch {
-        if (sourceUrl.startsWith("/api/archive_media/")) {
+        if (sourceUrl.startsWith("/api/zip_image_viewer/")) {
           return true;
         }
       }
@@ -527,7 +527,7 @@
     }
     state.lastConfigSync = now;
     try {
-      const cfg = await hass.callWS({ type: "archive_media/get_config" });
+      const cfg = await hass.callWS({ type: "zip_image_viewer/get_config" });
       if (cfg && typeof cfg === "object") {
         if (VALID_SCOPES.includes(cfg.lightbox_scope)) {
           state.lightboxScope = cfg.lightbox_scope;
@@ -765,7 +765,7 @@
     els.helpBody.innerHTML = rows
       .map(
         ([key, desc]) =>
-          `<div class="am-help-row"><kbd>${key}</kbd><span>${desc}</span></div>`
+          `<div class="ziv-help-row"><kbd>${key}</kbd><span>${desc}</span></div>`
       )
       .join("");
   }
@@ -1217,7 +1217,7 @@
     }
 
     hostEl = document.createElement("div");
-    hostEl.id = "am-lightbox-host";
+    hostEl.id = "ziv-lightbox-host";
     hostEl.style.cssText =
       "position:fixed;inset:0;z-index:99999;display:none;pointer-events:auto;";
     shadow = hostEl.attachShadow({ mode: "open" });
@@ -1226,7 +1226,7 @@
       <style>
         :host { all: initial; }
         *, *::before, *::after { box-sizing: border-box; }
-        #am-overlay {
+        #ziv-overlay {
           position: fixed;
           inset: 0;
           background: rgba(8, 10, 15, 0.96);
@@ -1238,17 +1238,17 @@
           font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
           overflow: hidden;
         }
-        .am-chrome {
+        .ziv-chrome {
           transition: opacity 0.22s ease, transform 0.22s ease;
         }
-        #am-overlay.hud-hidden .am-chrome {
+        #ziv-overlay.hud-hidden .ziv-chrome {
           opacity: 0;
           pointer-events: none;
         }
-        #am-overlay.hud-hidden #am-topbar { transform: translateY(-8px); }
-        #am-overlay.hud-hidden #am-bottombar { transform: translateY(8px); }
+        #ziv-overlay.hud-hidden #ziv-topbar { transform: translateY(-8px); }
+        #ziv-overlay.hud-hidden #ziv-bottombar { transform: translateY(8px); }
 
-        #am-topbar {
+        #ziv-topbar {
           position: fixed;
           top: 0; left: 0; right: 0;
           min-height: 54px;
@@ -1260,7 +1260,7 @@
           z-index: 5;
           flex-wrap: nowrap;
         }
-        #am-brand-icon {
+        #ziv-brand-icon {
           width: 26px;
           height: 26px;
           display: inline-flex;
@@ -1269,12 +1269,12 @@
           flex-shrink: 0;
           filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
         }
-        #am-brand-icon svg {
+        #ziv-brand-icon svg {
           width: 100%;
           height: 100%;
           display: block;
         }
-        #am-counter {
+        #ziv-counter {
           font-size: 13px;
           font-weight: 600;
           padding: 5px 11px;
@@ -1288,8 +1288,8 @@
           font-variant-numeric: tabular-nums;
           transition: background 0.15s ease;
         }
-        #am-counter:hover { background: rgba(255, 255, 255, 0.26); }
-        #am-title {
+        #ziv-counter:hover { background: rgba(255, 255, 255, 0.26); }
+        #ziv-title {
           flex: 1;
           min-width: 0;
           overflow: hidden;
@@ -1298,13 +1298,13 @@
           font-size: 13px;
           opacity: 0.9;
         }
-        .am-controls {
+        .ziv-controls {
           display: flex;
           align-items: center;
           gap: 5px;
           flex-shrink: 0;
         }
-        .am-btn {
+        .ziv-btn {
           height: 32px;
           padding: 0 9px;
           border-radius: 8px;
@@ -1321,23 +1321,23 @@
           justify-content: center;
           transition: background 0.15s ease, border-color 0.15s ease;
         }
-        .am-btn:hover { background: rgba(255, 255, 255, 0.24); }
-        .am-btn.active {
+        .ziv-btn:hover { background: rgba(255, 255, 255, 0.24); }
+        .ziv-btn.active {
           background: rgba(37, 99, 235, 0.72);
           border-color: rgba(147, 197, 253, 0.65);
         }
-        .am-btn.icon-btn {
+        .ziv-btn.icon-btn {
           width: 32px;
           padding: 0;
           font-size: 14px;
         }
-        .am-btn.close-btn {
+        .ziv-btn.close-btn {
           background: rgba(239, 68, 68, 0.22);
           border-color: rgba(248, 113, 113, 0.35);
         }
-        .am-btn.close-btn:hover { background: rgba(239, 68, 68, 0.55); }
+        .ziv-btn.close-btn:hover { background: rgba(239, 68, 68, 0.55); }
 
-        #am-stage {
+        #ziv-stage {
           position: relative;
           width: 100%;
           height: 100%;
@@ -1348,16 +1348,16 @@
           touch-action: pan-y pinch-zoom;
           cursor: default;
         }
-        #am-stage.zoomed { cursor: grab; touch-action: none; }
-        #am-stage.dragging { cursor: grabbing; }
+        #ziv-stage.zoomed { cursor: grab; touch-action: none; }
+        #ziv-stage.dragging { cursor: grabbing; }
 
-        #am-overlay.fit-fit_width #am-stage,
-        #am-overlay.fit-original #am-stage {
+        #ziv-overlay.fit-fit_width #ziv-stage,
+        #ziv-overlay.fit-original #ziv-stage {
           overflow: auto;
           align-items: flex-start;
         }
 
-        #am-inner {
+        #ziv-inner {
           display: flex;
           align-items: center;
           justify-content: center;
@@ -1368,46 +1368,46 @@
           max-width: 100%;
           min-height: 100%;
         }
-        #am-inner.rtl-spread { flex-direction: row-reverse; }
+        #ziv-inner.rtl-spread { flex-direction: row-reverse; }
 
-        .am-img {
+        .ziv-img {
           display: block;
           pointer-events: auto;
           -webkit-user-drag: none;
           border-radius: 2px;
         }
-        #am-img2 { display: none; }
+        #ziv-img2 { display: none; }
 
-        #am-overlay.fit-contain .am-img {
+        #ziv-overlay.fit-contain .ziv-img {
           max-width: 96vw;
           max-height: calc(100vh - 88px);
           object-fit: contain;
         }
-        #am-overlay.fit-contain #am-inner.is-spread .am-img {
+        #ziv-overlay.fit-contain #ziv-inner.is-spread .ziv-img {
           max-width: 48vw;
         }
-        #am-overlay.fit-fit_width .am-img {
+        #ziv-overlay.fit-fit_width .ziv-img {
           width: 96vw;
           max-width: 96vw;
           height: auto;
         }
-        #am-overlay.fit-fit_width #am-inner.is-spread .am-img {
+        #ziv-overlay.fit-fit_width #ziv-inner.is-spread .ziv-img {
           width: 47vw;
           max-width: 47vw;
         }
-        #am-overlay.fit-fit_height .am-img {
+        #ziv-overlay.fit-fit_height .ziv-img {
           height: calc(100vh - 88px);
           max-height: calc(100vh - 88px);
           width: auto;
         }
-        #am-overlay.fit-original .am-img {
+        #ziv-overlay.fit-original .ziv-img {
           max-width: none;
           max-height: none;
           width: auto;
           height: auto;
         }
 
-        #am-spinner {
+        #ziv-spinner {
           position: fixed;
           top: 50%; left: 50%;
           transform: translate(-50%, -50%);
@@ -1415,14 +1415,14 @@
           border: 3px solid rgba(255, 255, 255, 0.22);
           border-top-color: #60a5fa;
           border-radius: 50%;
-          animation: am-spin 0.75s linear infinite;
+          animation: ziv-spin 0.75s linear infinite;
           display: none;
           z-index: 4;
           pointer-events: none;
         }
-        @keyframes am-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes ziv-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 
-        #am-error {
+        #ziv-error {
           position: fixed;
           top: 50%; left: 50%;
           transform: translate(-50%, -50%);
@@ -1436,7 +1436,7 @@
           z-index: 4;
         }
 
-        .am-nav {
+        .ziv-nav {
           position: fixed;
           top: 50%;
           transform: translateY(-50%);
@@ -1456,12 +1456,12 @@
           z-index: 5;
           transition: background 0.15s ease, opacity 0.2s ease;
         }
-        .am-nav:hover:not(:disabled) { background: rgba(37, 99, 235, 0.55); }
-        .am-nav:disabled { opacity: 0.16; cursor: default; }
-        #am-prev { left: 12px; }
-        #am-next { right: 12px; }
+        .ziv-nav:hover:not(:disabled) { background: rgba(37, 99, 235, 0.55); }
+        .ziv-nav:disabled { opacity: 0.16; cursor: default; }
+        #ziv-prev { left: 12px; }
+        #ziv-next { right: 12px; }
 
-        #am-bottombar {
+        #ziv-bottombar {
           position: fixed;
           bottom: 0; left: 0; right: 0;
           padding: 10px 16px 14px;
@@ -1472,7 +1472,7 @@
           background: linear-gradient(to top, rgba(8, 10, 15, 0.88), rgba(8, 10, 15, 0.42), transparent);
           z-index: 5;
         }
-        #am-scrubber-wrap {
+        #ziv-scrubber-wrap {
           display: flex;
           align-items: center;
           gap: 10px;
@@ -1484,13 +1484,13 @@
           border: 1px solid rgba(255, 255, 255, 0.14);
           backdrop-filter: blur(12px);
         }
-        #am-scrubber {
+        #ziv-scrubber {
           width: 100%;
           accent-color: #3b82f6;
           cursor: pointer;
           height: 4px;
         }
-        #am-scrub-bubble {
+        #ziv-scrub-bubble {
           position: fixed;
           bottom: 62px;
           left: 50%;
@@ -1506,7 +1506,7 @@
           pointer-events: none;
           font-variant-numeric: tabular-nums;
         }
-        .am-zoom-group {
+        .ziv-zoom-group {
           display: flex;
           align-items: center;
           gap: 3px;
@@ -1516,7 +1516,7 @@
           border: 1px solid rgba(255, 255, 255, 0.14);
           backdrop-filter: blur(12px);
         }
-        .am-zoom-btn {
+        .ziv-zoom-btn {
           width: 26px; height: 26px;
           border: none;
           border-radius: 6px;
@@ -1528,8 +1528,8 @@
           align-items: center;
           justify-content: center;
         }
-        .am-zoom-btn:hover { background: rgba(255, 255, 255, 0.18); }
-        #am-zoom-label {
+        .ziv-zoom-btn:hover { background: rgba(255, 255, 255, 0.18); }
+        #ziv-zoom-label {
           font-size: 12px;
           min-width: 42px;
           text-align: center;
@@ -1537,7 +1537,7 @@
           font-variant-numeric: tabular-nums;
         }
 
-        .am-popover {
+        .ziv-popover {
           position: fixed;
           display: none;
           background: rgba(15, 23, 42, 0.94);
@@ -1549,18 +1549,18 @@
           z-index: 10;
           color: #f8fafc;
         }
-        .am-popover.open { display: block; }
+        .ziv-popover.open { display: block; }
 
-        #am-jump-popover {
+        #ziv-jump-popover {
           top: 56px;
           left: 14px;
         }
-        #am-jump-form {
+        #ziv-jump-form {
           display: flex;
           align-items: center;
           gap: 8px;
         }
-        #am-jump-input {
+        #ziv-jump-input {
           width: 78px;
           padding: 6px 8px;
           border-radius: 8px;
@@ -1570,20 +1570,20 @@
           font-size: 14px;
           outline: none;
         }
-        #am-jump-input:focus { border-color: #60a5fa; }
+        #ziv-jump-input:focus { border-color: #60a5fa; }
 
-        #am-help-popover {
+        #ziv-help-popover {
           top: 56px;
           right: 14px;
           width: min(340px, calc(100vw - 28px));
         }
-        #am-help-heading {
+        #ziv-help-heading {
           font-size: 14px;
           font-weight: 700;
           margin: 0 0 10px;
           color: #93c5fd;
         }
-        .am-help-row {
+        .ziv-help-row {
           display: flex;
           align-items: center;
           gap: 10px;
@@ -1591,8 +1591,8 @@
           padding: 4px 0;
           border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
-        .am-help-row:last-child { border-bottom: none; }
-        .am-help-row kbd {
+        .ziv-help-row:last-child { border-bottom: none; }
+        .ziv-help-row kbd {
           min-width: 78px;
           padding: 2px 6px;
           border-radius: 6px;
@@ -1606,51 +1606,51 @@
         }
 
         @media (max-width: 680px) {
-          #am-title { display: none; }
-          #am-brand-icon { width: 22px; height: 22px; }
-          #am-topbar { gap: 4px; padding: 6px 8px; flex-wrap: wrap; }
-          .am-btn { height: 30px; padding: 0 7px; font-size: 11px; }
-          .am-btn.icon-btn { width: 30px; }
-          .am-nav { width: 36px; height: 52px; font-size: 24px; }
-          #am-prev { left: 6px; }
-          #am-next { right: 6px; }
-          #am-bottombar { padding: 8px 10px 12px; gap: 6px; }
+          #ziv-title { display: none; }
+          #ziv-brand-icon { width: 22px; height: 22px; }
+          #ziv-topbar { gap: 4px; padding: 6px 8px; flex-wrap: wrap; }
+          .ziv-btn { height: 30px; padding: 0 7px; font-size: 11px; }
+          .ziv-btn.icon-btn { width: 30px; }
+          .ziv-nav { width: 36px; height: 52px; font-size: 24px; }
+          #ziv-prev { left: 6px; }
+          #ziv-next { right: 6px; }
+          #ziv-bottombar { padding: 8px 10px 12px; gap: 6px; }
         }
       </style>
 
-      <div id="am-overlay" class="fit-contain">
-        <div id="am-topbar" class="am-chrome">
-          <span id="am-brand-icon" title="Zip Image Viewer" aria-label="Zip Image Viewer">
+      <div id="ziv-overlay" class="fit-contain">
+        <div id="ziv-topbar" class="ziv-chrome">
+          <span id="ziv-brand-icon" title="Zip Image Viewer" aria-label="Zip Image Viewer">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
               <defs>
-                <linearGradient id="am-icon-bg" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="ziv-icon-bg" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stop-color="#22B2F2"/>
                   <stop offset="1" stop-color="#0072BC"/>
                 </linearGradient>
-                <linearGradient id="am-icon-front" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="ziv-icon-front" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stop-color="#FFFFFF"/>
                   <stop offset="1" stop-color="#E6F4FD"/>
                 </linearGradient>
-                <linearGradient id="am-icon-photo" x1="0" y1="0" x2="1" y2="1">
+                <linearGradient id="ziv-icon-photo" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0" stop-color="#19A3E6"/>
                   <stop offset="1" stop-color="#0068B0"/>
                 </linearGradient>
-                <filter id="am-icon-shadow" x="-20%" y="-20%" width="140%" height="150%">
+                <filter id="ziv-icon-shadow" x="-20%" y="-20%" width="140%" height="150%">
                   <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#003A66" flood-opacity="0.24"/>
                 </filter>
               </defs>
-              <path fill="url(#am-icon-bg)" d="M175 0H337C387.4 0 412.6 0 439.7 8.6C469.3 19.4 492.6 42.7 503.4 72.3C512 99.4 512 124.6 512 175V337C512 387.4 512 412.6 503.4 439.7C492.6 469.3 469.3 492.6 439.7 503.4C412.6 512 387.4 512 337 512H175C124.6 512 99.4 512 72.3 503.4C42.7 492.6 19.4 469.3 8.6 439.7C0 412.6 0 387.4 0 337V175C0 124.6 0 99.4 8.6 72.3C19.4 42.7 42.7 19.4 72.3 8.6C99.4 0 124.6 0 175 0Z"/>
-              <g filter="url(#am-icon-shadow)">
+              <path fill="url(#ziv-icon-bg)" d="M175 0H337C387.4 0 412.6 0 439.7 8.6C469.3 19.4 492.6 42.7 503.4 72.3C512 99.4 512 124.6 512 175V337C512 387.4 512 412.6 503.4 439.7C492.6 469.3 469.3 492.6 439.7 503.4C412.6 512 387.4 512 337 512H175C124.6 512 99.4 512 72.3 503.4C42.7 492.6 19.4 469.3 8.6 439.7C0 412.6 0 387.4 0 337V175C0 124.6 0 99.4 8.6 72.3C19.4 42.7 42.7 19.4 72.3 8.6C99.4 0 124.6 0 175 0Z"/>
+              <g filter="url(#ziv-icon-shadow)">
                 <path fill="#BFE3F8" d="M86 152Q86 120 118 120H196Q211 120 221 131L238 150H394Q426 150 426 182V250H86Z"/>
               </g>
-              <rect x="86" y="174" width="340" height="220" rx="32" fill="url(#am-icon-front)" filter="url(#am-icon-shadow)"/>
+              <rect x="86" y="174" width="340" height="220" rx="32" fill="url(#ziv-icon-front)" filter="url(#ziv-icon-shadow)"/>
               <g fill="#0A7CC4">
-                <path id="am-icon-teeth" d="M139 136h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 160h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 184h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 208h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 232h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9Z"/>
-                <use href="#am-icon-teeth" transform="translate(14 12)"/>
+                <path id="ziv-icon-teeth" d="M139 136h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 160h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 184h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 208h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9ZM139 232h12a4 4 0 0 1 0 9h-12a4 4 0 0 1 0-9Z"/>
+                <use href="#ziv-icon-teeth" transform="translate(14 12)"/>
                 <rect x="136" y="256" width="32" height="28" rx="10"/>
                 <path fill-rule="evenodd" d="M145 280h14l7 45q2 19-14 19t-14-19ZM152 307a5 5 0 0 0-5 5v13a5 5 0 0 0 10 0v-13a5 5 0 0 0-5-5Z"/>
               </g>
-              <rect x="214" y="214" width="188" height="156" rx="28" fill="url(#am-icon-photo)"/>
+              <rect x="214" y="214" width="188" height="156" rx="28" fill="url(#ziv-icon-photo)"/>
               <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.9">
                 <path d="M232 254V244Q232 232 244 232H254M362 232H372Q384 232 384 244V254M232 330V340Q232 352 244 352H254M362 352H372Q384 352 384 340V330"/>
               </g>
@@ -1658,56 +1658,56 @@
               <path fill="#FFFFFF" d="M253 329L287 286Q294 278 301 286L319 308L328 298Q334 292 340 298L364 328Q368 336 359 336H258Q248 336 253 329Z"/>
             </svg>
           </span>
-          <button id="am-counter" type="button">1 / 1</button>
-          <span id="am-title"></span>
-          <div class="am-controls">
-            <button id="am-rtl" class="am-btn" type="button"></button>
-            <button id="am-spread" class="am-btn" type="button"></button>
-            <button id="am-fit" class="am-btn" type="button"></button>
-            <button id="am-play" class="am-btn" type="button"></button>
-            <button id="am-download" class="am-btn icon-btn" type="button">⬇</button>
-            <button id="am-fullscreen" class="am-btn icon-btn" type="button">⛶</button>
-            <button id="am-help" class="am-btn icon-btn" type="button">?</button>
-            <button id="am-close" class="am-btn icon-btn close-btn" type="button">✕</button>
+          <button id="ziv-counter" type="button">1 / 1</button>
+          <span id="ziv-title"></span>
+          <div class="ziv-controls">
+            <button id="ziv-rtl" class="ziv-btn" type="button"></button>
+            <button id="ziv-spread" class="ziv-btn" type="button"></button>
+            <button id="ziv-fit" class="ziv-btn" type="button"></button>
+            <button id="ziv-play" class="ziv-btn" type="button"></button>
+            <button id="ziv-download" class="ziv-btn icon-btn" type="button">⬇</button>
+            <button id="ziv-fullscreen" class="ziv-btn icon-btn" type="button">⛶</button>
+            <button id="ziv-help" class="ziv-btn icon-btn" type="button">?</button>
+            <button id="ziv-close" class="ziv-btn icon-btn close-btn" type="button">✕</button>
           </div>
         </div>
 
-        <div id="am-stage">
-          <div id="am-inner">
-            <img id="am-img1" class="am-img" draggable="false" />
-            <img id="am-img2" class="am-img" draggable="false" />
+        <div id="ziv-stage">
+          <div id="ziv-inner">
+            <img id="ziv-img1" class="ziv-img" draggable="false" />
+            <img id="ziv-img2" class="ziv-img" draggable="false" />
           </div>
         </div>
 
-        <div id="am-spinner"></div>
-        <div id="am-error"></div>
+        <div id="ziv-spinner"></div>
+        <div id="ziv-error"></div>
 
-        <button id="am-prev" class="am-nav am-chrome" type="button">‹</button>
-        <button id="am-next" class="am-nav am-chrome" type="button">›</button>
+        <button id="ziv-prev" class="ziv-nav ziv-chrome" type="button">‹</button>
+        <button id="ziv-next" class="ziv-nav ziv-chrome" type="button">›</button>
 
-        <div id="am-scrub-bubble"></div>
-        <div id="am-bottombar" class="am-chrome">
-          <div id="am-scrubber-wrap">
-            <input id="am-scrubber" type="range" min="1" max="1" value="1" />
+        <div id="ziv-scrub-bubble"></div>
+        <div id="ziv-bottombar" class="ziv-chrome">
+          <div id="ziv-scrubber-wrap">
+            <input id="ziv-scrubber" type="range" min="1" max="1" value="1" />
           </div>
-          <div class="am-zoom-group">
-            <button id="am-zoom-out" class="am-zoom-btn" type="button">−</button>
-            <span id="am-zoom-label">100%</span>
-            <button id="am-zoom-in" class="am-zoom-btn" type="button">+</button>
+          <div class="ziv-zoom-group">
+            <button id="ziv-zoom-out" class="ziv-zoom-btn" type="button">−</button>
+            <span id="ziv-zoom-label">100%</span>
+            <button id="ziv-zoom-in" class="ziv-zoom-btn" type="button">+</button>
           </div>
         </div>
 
-        <div id="am-jump-popover" class="am-popover">
-          <form id="am-jump-form">
-            <label id="am-jump-label" for="am-jump-input"></label>
-            <input id="am-jump-input" type="number" min="1" step="1" />
-            <button id="am-jump-submit" class="am-btn active" type="submit"></button>
+        <div id="ziv-jump-popover" class="ziv-popover">
+          <form id="ziv-jump-form">
+            <label id="ziv-jump-label" for="ziv-jump-input"></label>
+            <input id="ziv-jump-input" type="number" min="1" step="1" />
+            <button id="ziv-jump-submit" class="ziv-btn active" type="submit"></button>
           </form>
         </div>
 
-        <div id="am-help-popover" class="am-popover">
-          <h3 id="am-help-heading"></h3>
-          <div id="am-help-body"></div>
+        <div id="ziv-help-popover" class="ziv-popover">
+          <h3 id="ziv-help-heading"></h3>
+          <div id="ziv-help-body"></div>
         </div>
       </div>
     `;
@@ -1715,39 +1715,39 @@
 
     const q = (sel) => shadow.querySelector(sel);
     els = {
-      overlay: q("#am-overlay"),
-      counter: q("#am-counter"),
-      title: q("#am-title"),
-      rtlBtn: q("#am-rtl"),
-      spreadBtn: q("#am-spread"),
-      fitBtn: q("#am-fit"),
-      playBtn: q("#am-play"),
-      downloadBtn: q("#am-download"),
-      fullscreenBtn: q("#am-fullscreen"),
-      helpBtn: q("#am-help"),
-      closeBtn: q("#am-close"),
-      stage: q("#am-stage"),
-      inner: q("#am-inner"),
-      img1: q("#am-img1"),
-      img2: q("#am-img2"),
-      spinner: q("#am-spinner"),
-      errorBanner: q("#am-error"),
-      prevBtn: q("#am-prev"),
-      nextBtn: q("#am-next"),
-      scrubberWrap: q("#am-scrubber-wrap"),
-      scrubber: q("#am-scrubber"),
-      scrubBubble: q("#am-scrub-bubble"),
-      zoomOutBtn: q("#am-zoom-out"),
-      zoomInBtn: q("#am-zoom-in"),
-      zoomLabel: q("#am-zoom-label"),
-      jumpPopover: q("#am-jump-popover"),
-      jumpForm: q("#am-jump-form"),
-      jumpLabel: q("#am-jump-label"),
-      jumpInput: q("#am-jump-input"),
-      jumpSubmit: q("#am-jump-submit"),
-      helpPopover: q("#am-help-popover"),
-      helpHeading: q("#am-help-heading"),
-      helpBody: q("#am-help-body"),
+      overlay: q("#ziv-overlay"),
+      counter: q("#ziv-counter"),
+      title: q("#ziv-title"),
+      rtlBtn: q("#ziv-rtl"),
+      spreadBtn: q("#ziv-spread"),
+      fitBtn: q("#ziv-fit"),
+      playBtn: q("#ziv-play"),
+      downloadBtn: q("#ziv-download"),
+      fullscreenBtn: q("#ziv-fullscreen"),
+      helpBtn: q("#ziv-help"),
+      closeBtn: q("#ziv-close"),
+      stage: q("#ziv-stage"),
+      inner: q("#ziv-inner"),
+      img1: q("#ziv-img1"),
+      img2: q("#ziv-img2"),
+      spinner: q("#ziv-spinner"),
+      errorBanner: q("#ziv-error"),
+      prevBtn: q("#ziv-prev"),
+      nextBtn: q("#ziv-next"),
+      scrubberWrap: q("#ziv-scrubber-wrap"),
+      scrubber: q("#ziv-scrubber"),
+      scrubBubble: q("#ziv-scrub-bubble"),
+      zoomOutBtn: q("#ziv-zoom-out"),
+      zoomInBtn: q("#ziv-zoom-in"),
+      zoomLabel: q("#ziv-zoom-label"),
+      jumpPopover: q("#ziv-jump-popover"),
+      jumpForm: q("#ziv-jump-form"),
+      jumpLabel: q("#ziv-jump-label"),
+      jumpInput: q("#ziv-jump-input"),
+      jumpSubmit: q("#ziv-jump-submit"),
+      helpPopover: q("#ziv-help-popover"),
+      helpHeading: q("#ziv-help-heading"),
+      helpBody: q("#ziv-help-body"),
     };
 
     els.closeBtn.addEventListener("click", (ev) => {
@@ -2055,8 +2055,8 @@
         return;
       }
       if (
-        state.lightboxScope === "archive_media" &&
-        !isArchiveMediaContext(currentItem, sourceUrl)
+        state.lightboxScope === "zip_image_viewer" &&
+        !isZipImageViewerContext(currentItem, sourceUrl)
       ) {
         return;
       }
@@ -2088,7 +2088,7 @@
             );
             return (
               rel &&
-              (decodedPath === `/api/archive_media/item/${rel}` ||
+              (decodedPath === `/api/zip_image_viewer/item/${rel}` ||
                 decodedPath.endsWith(`/${rel}`))
             );
           });

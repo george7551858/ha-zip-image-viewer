@@ -1,4 +1,4 @@
-"""Comprehensive tests for ArchiveMediaManager, ArchiveMediaSource, security boundaries, repairs, and HTTP views."""
+"""Comprehensive tests for ZipImageViewerManager, ZipImageViewerSource, security boundaries, repairs, and HTTP views."""
 
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ from homeassistant.components.media_player import (
 from homeassistant.components.media_source.error import Unresolvable
 from homeassistant.components.media_source.models import MediaSourceItem
 
-from custom_components.archive_media import const as am_const, media_source as am_ms
+from custom_components.zip_image_viewer import const as ziv_const, media_source as ziv_ms
 from tests.conftest import make_png_bytes
 
 
-def _item(hass: Any, identifier: str, domain: str = am_const.DOMAIN) -> MediaSourceItem:
+def _item(hass: Any, identifier: str, domain: str = ziv_const.DOMAIN) -> MediaSourceItem:
     return MediaSourceItem(hass, domain, identifier, None)
 
 
@@ -39,32 +39,32 @@ async def test_browse_root_single_vs_multiple_folders_and_cover_depths(
     extra_root.mkdir()
     (extra_root / "shot.jpg").write_bytes(make_png_bytes(400, 300, mode="RGB"))
 
-    settings = am_ms.build_runtime_settings(
+    settings = ziv_ms.build_runtime_settings(
         data={
-            am_const.CONF_NAME: "Archive Hub",
-            am_const.CONF_FOLDERS: {
+            ziv_const.CONF_NAME: "Archive Hub",
+            ziv_const.CONF_FOLDERS: {
                 "lib": {
-                    am_const.CONF_LABEL: "Main Library",
-                    am_const.CONF_PATH: str(sample_media_tree["root"]),
-                    am_const.CONF_COVER_DEPTH: 1,
-                    am_const.CONF_SHOW_IN_ROOT: True,
+                    ziv_const.CONF_LABEL: "Main Library",
+                    ziv_const.CONF_PATH: str(sample_media_tree["root"]),
+                    ziv_const.CONF_COVER_DEPTH: 1,
+                    ziv_const.CONF_SHOW_IN_ROOT: True,
                 },
                 "photos": {
-                    am_const.CONF_LABEL: "Photos",
-                    am_const.CONF_PATH: str(extra_root),
-                    am_const.CONF_COVER_DEPTH: 0,
-                    am_const.CONF_SHOW_IN_ROOT: True,
+                    ziv_const.CONF_LABEL: "Photos",
+                    ziv_const.CONF_PATH: str(extra_root),
+                    ziv_const.CONF_COVER_DEPTH: 0,
+                    ziv_const.CONF_SHOW_IN_ROOT: True,
                 },
                 # Hidden rule overriding cover_depth=3 specifically for SeriesC
                 "series_c_rule": {
-                    am_const.CONF_PATH: str(sample_media_tree["series_c"]),
-                    am_const.CONF_COVER_DEPTH: 3,
-                    am_const.CONF_SHOW_IN_ROOT: False,
+                    ziv_const.CONF_PATH: str(sample_media_tree["series_c"]),
+                    ziv_const.CONF_COVER_DEPTH: 3,
+                    ziv_const.CONF_SHOW_IN_ROOT: False,
                 },
             },
         }
     )
-    mgr = am_ms.ArchiveMediaManager(fake_hass, settings)
+    mgr = ziv_ms.ZipImageViewerManager(fake_hass, settings)
     src = mgr.source
 
     # Multi-root lists only show_in_root=True folders ("Main Library" & "Photos")
@@ -82,13 +82,13 @@ async def test_browse_root_single_vs_multiple_folders_and_cover_depths(
     assert "Season1/01.png" in (by_title["SeriesC"].thumbnail or "")
 
     # Increase lib cover_depth=2 -> SeriesB peeks inside Chapter_1.cbz!
-    settings_d2 = am_ms.build_runtime_settings(
+    settings_d2 = ziv_ms.build_runtime_settings(
         data={
-            am_const.CONF_FOLDERS: {
+            ziv_const.CONF_FOLDERS: {
                 "lib": {
-                    am_const.CONF_PATH: str(sample_media_tree["root"]),
-                    am_const.CONF_COVER_DEPTH: 2,
-                    am_const.CONF_SHOW_IN_ROOT: True,
+                    ziv_const.CONF_PATH: str(sample_media_tree["root"]),
+                    ziv_const.CONF_COVER_DEPTH: 2,
+                    ziv_const.CONF_SHOW_IN_ROOT: True,
                 }
             }
         }
@@ -110,17 +110,17 @@ async def test_archives_hidden_files_and_all_sort_modes(
     os.utime(sample_media_tree["series_c"], (2000, 2000))
 
     for sort_mode, expected_dirs in (
-        (am_const.SORT_NATURAL_ASC, ["SeriesA", "SeriesB", "SeriesC"]),
-        (am_const.SORT_NATURAL_DESC, ["SeriesC", "SeriesB", "SeriesA"]),
-        (am_const.SORT_MTIME_DESC, ["SeriesB", "SeriesC", "SeriesA"]),
-        (am_const.SORT_MTIME_ASC, ["SeriesA", "SeriesC", "SeriesB"]),
+        (ziv_const.SORT_NATURAL_ASC, ["SeriesA", "SeriesB", "SeriesC"]),
+        (ziv_const.SORT_NATURAL_DESC, ["SeriesC", "SeriesB", "SeriesA"]),
+        (ziv_const.SORT_MTIME_DESC, ["SeriesB", "SeriesC", "SeriesA"]),
+        (ziv_const.SORT_MTIME_ASC, ["SeriesA", "SeriesC", "SeriesB"]),
     ):
-        mgr = am_ms.ArchiveMediaManager(
+        mgr = ziv_ms.ZipImageViewerManager(
             fake_hass,
-            am_ms.build_runtime_settings(
+            ziv_ms.build_runtime_settings(
                 data={
-                    am_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])},
-                    am_const.CONF_SORT_ORDER: sort_mode,
+                    ziv_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])},
+                    ziv_const.CONF_SORT_ORDER: sort_mode,
                 }
             ),
         )
@@ -129,10 +129,10 @@ async def test_archives_hidden_files_and_all_sort_modes(
 
     # Inside SeriesA: software_bundle.zip (no images) and notes.txt must be omitted;
     # hidden_note.png omitted when show_hidden_files=False and included when True
-    mgr_default = am_ms.ArchiveMediaManager(
+    mgr_default = ziv_ms.ZipImageViewerManager(
         fake_hass,
-        am_ms.build_runtime_settings(
-            data={am_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])}}
+        ziv_ms.build_runtime_settings(
+            data={ziv_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])}}
         ),
     )
     sa = await mgr_default.source.async_browse_media(_item(fake_hass, "lib/SeriesA"))
@@ -150,20 +150,20 @@ async def test_archives_hidden_files_and_all_sort_modes(
     assert [c.title for c in cbz_node.children] == ["1.png", "2.png", "10.png"]
 
     # Enable show_hidden_files -> .hidden_note.png and sub/.secret.png appear, __MACOSX still excluded
-    mgr_hidden = am_ms.ArchiveMediaManager(
+    mgr_hidden = ziv_ms.ZipImageViewerManager(
         fake_hass,
-        am_ms.build_runtime_settings(
+        ziv_ms.build_runtime_settings(
             data={
-                am_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])},
-                am_const.CONF_SHOW_HIDDEN: True,
-                am_const.CONF_ENABLE_THUMBNAILS: False,
+                ziv_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])},
+                ziv_const.CONF_SHOW_HIDDEN: True,
+                ziv_const.CONF_ENABLE_THUMBNAILS: False,
             }
         ),
     )
     sa_hidden = await mgr_hidden.source.async_browse_media(_item(fake_hass, "lib/SeriesA"))
     assert ".hidden_note.png" in [c.title for c in sa_hidden.children]
-    # Thumbnails use /api/archive_media/item/ when enable_thumbnails=False
-    assert "/api/archive_media/item/" in (sa_hidden.children[-1].thumbnail or "")
+    # Thumbnails use /api/zip_image_viewer/item/ when enable_thumbnails=False
+    assert "/api/zip_image_viewer/item/" in (sa_hidden.children[-1].thumbnail or "")
 
     cbz_hidden = await mgr_hidden.source.async_browse_media(
         _item(fake_hass, "lib/SeriesA/Vol_01 [Special].cbz")
@@ -185,10 +185,10 @@ async def test_security_boundaries_resolve_media_image_and_search(
     escape_link = sample_media_tree["series_a"] / "escape_link.png"
     escape_link.symlink_to(outside_file)
 
-    mgr = am_ms.ArchiveMediaManager(
+    mgr = ziv_ms.ZipImageViewerManager(
         fake_hass,
-        am_ms.build_runtime_settings(
-            data={am_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])}}
+        ziv_ms.build_runtime_settings(
+            data={ziv_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])}}
         ),
     )
     src = mgr.source
@@ -222,13 +222,13 @@ async def test_security_boundaries_resolve_media_image_and_search(
     )
     assert img_arc.can_play is True and img_arc.title == "2.png"
 
-    # Valid resolve_media (disk & archive) always returns /api/archive_media/item/
+    # Valid resolve_media (disk & archive) always returns /api/zip_image_viewer/item/
     play_disk = await src.async_resolve_media(_item(fake_hass, "lib/SeriesA/cover.png"))
-    assert play_disk.url == "/api/archive_media/item/lib/SeriesA/cover.png"
+    assert play_disk.url == "/api/zip_image_viewer/item/lib/SeriesA/cover.png"
     play_arc = await src.async_resolve_media(
         _item(fake_hass, "lib/SeriesA/Vol_01 [Special].cbz/2.png")
     )
-    assert play_arc.url.startswith("/api/archive_media/item/lib/SeriesA/Vol_01%20%5BSpecial%5D.cbz/2.png")
+    assert play_arc.url.startswith("/api/zip_image_viewer/item/lib/SeriesA/Vol_01%20%5BSpecial%5D.cbz/2.png")
 
     # async_get_media_image (disk, CBT archive, and missing returns None)
     mi_disk = await src.async_get_media_image(_item(fake_hass, "lib/SeriesA/cover.png"))
@@ -261,11 +261,11 @@ async def test_rar_handling_and_repairs_lifecycle(
 ) -> None:
     """Test missing folder repairs creation/auto-clear and RAR tool missing repair issue."""
     unmounted = tmp_path / "unmounted_drive"
-    mgr = am_ms.ArchiveMediaManager(
+    mgr = ziv_ms.ZipImageViewerManager(
         fake_hass,
-        am_ms.build_runtime_settings(
+        ziv_ms.build_runtime_settings(
             data={
-                am_const.CONF_FOLDERS: {
+                ziv_const.CONF_FOLDERS: {
                     "ok": str(sample_media_tree["root"]),
                     "usb": str(unmounted),
                 }
@@ -275,13 +275,13 @@ async def test_rar_handling_and_repairs_lifecycle(
 
     await mgr.async_check_repairs()
     assert mgr.folder_status == {"ok": True, "usb": False}
-    assert (am_const.DOMAIN, "folder_not_found_usb") in fake_hass._issue_reg.issues
+    assert (ziv_const.DOMAIN, "folder_not_found_usb") in fake_hass._issue_reg.issues
 
     # Mount the folder -> rescan clears the repair issue automatically!
     unmounted.mkdir()
     await mgr.async_rescan_folders()
     assert mgr.folder_status == {"ok": True, "usb": True}
-    assert (am_const.DOMAIN, "folder_not_found_usb") not in fake_hass._issue_reg.issues
+    assert (ziv_const.DOMAIN, "folder_not_found_usb") not in fake_hass._issue_reg.issues
 
     # Simulate CBR archive encountering RarCannotExec -> creates rar_tool_missing repair issue
     cbr_file = sample_media_tree["series_a"] / "issue1.cbr"
@@ -290,10 +290,10 @@ async def test_rar_handling_and_repairs_lifecycle(
     def _raise_cannot_exec(*_args: Any, **_kwargs: Any) -> Any:
         raise rarfile.RarCannotExec("Cannot find working tool")
 
-    monkeypatch.setattr(am_ms.rarfile, "RarFile", _raise_cannot_exec)
+    monkeypatch.setattr(ziv_ms.rarfile, "RarFile", _raise_cannot_exec)
     assert mgr.get_cached_archive_images(cbr_file) == []
     await fake_hass.loop.create_task(_noop_coro())
-    assert (am_const.DOMAIN, am_const.ISSUE_RAR_TOOL_MISSING) in fake_hass._issue_reg.issues
+    assert (ziv_const.DOMAIN, ziv_const.ISSUE_RAR_TOOL_MISSING) in fake_hass._issue_reg.issues
 
     # Simulate working RarFile
     png_bytes = make_png_bytes(120, 160)
@@ -325,26 +325,26 @@ async def test_rar_handling_and_repairs_lifecycle(
 
     cbr_ok = sample_media_tree["series_a"] / "issue2.cbr"
     cbr_ok.write_bytes(b"Rar!\x1a\x07\x00valid")
-    monkeypatch.setattr(am_ms.rarfile, "RarFile", _FakeRarFile)
+    monkeypatch.setattr(ziv_ms.rarfile, "RarFile", _FakeRarFile)
     assert mgr.get_cached_archive_images(cbr_ok) == ["page_01.png", "page_02.png"]
-    assert am_ms._read_archive_entry_sync(cbr_ok, "page_01.png") == png_bytes
+    assert ziv_ms._read_archive_entry_sync(cbr_ok, "page_01.png") == png_bytes
 
 
 async def test_http_item_and_thumb_views_etag_304_webp_and_gif_fallback(
     fake_hass: MagicMock, sample_media_tree: dict[str, Path]
 ) -> None:
-    """Test ArchiveMediaView and ArchiveMediaThumbView 200, ETag/304, WebP resize, GIF fallback, and 404s."""
-    mgr = am_ms.ArchiveMediaManager(
+    """Test ZipImageViewerView and ZipImageViewerThumbView 200, ETag/304, WebP resize, GIF fallback, and 404s."""
+    mgr = ziv_ms.ZipImageViewerManager(
         fake_hass,
-        am_ms.build_runtime_settings(
-            data={am_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])}}
+        ziv_ms.build_runtime_settings(
+            data={ziv_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])}}
         ),
     )
-    item_view = am_ms.ArchiveMediaView(fake_hass, mgr)
-    thumb_view = am_ms.ArchiveMediaThumbView(fake_hass, mgr)
+    item_view = ziv_ms.ZipImageViewerView(fake_hass, mgr)
+    thumb_view = ziv_ms.ZipImageViewerThumbView(fake_hass, mgr)
 
     # 1. Full-res archive entry GET -> 200 + ETag, followed by If-None-Match -> 304
-    req1 = make_mocked_request("GET", "/api/archive_media/item/...")
+    req1 = make_mocked_request("GET", "/api/zip_image_viewer/item/...")
     resp1 = await item_view.get(req1, "lib/SeriesA/Vol_01 [Special].cbz/1.png")
     assert resp1.status == 200
     assert resp1.content_type == "image/png"
@@ -352,7 +352,7 @@ async def test_http_item_and_thumb_views_etag_304_webp_and_gif_fallback(
 
     req_304 = make_mocked_request(
         "GET",
-        "/api/archive_media/item/...",
+        "/api/zip_image_viewer/item/...",
         headers={hdrs.IF_NONE_MATCH: f"W/{etag1}"},
     )
     resp_304 = await item_view.get(req_304, "lib/SeriesA/Vol_01 [Special].cbz/1.png")
@@ -371,7 +371,7 @@ async def test_http_item_and_thumb_views_etag_304_webp_and_gif_fallback(
 
     t_etag = t_resp.headers[hdrs.ETAG]
     t_req_304 = make_mocked_request(
-        "GET", "/api/archive_media/thumb/...", headers={hdrs.IF_NONE_MATCH: t_etag}
+        "GET", "/api/zip_image_viewer/thumb/...", headers={hdrs.IF_NONE_MATCH: t_etag}
     )
     assert (
         await thumb_view.get(t_req_304, "lib/SeriesA/Vol_01 [Special].cbz/1.png")
@@ -398,8 +398,8 @@ async def test_http_item_and_thumb_views_etag_304_webp_and_gif_fallback(
 
 async def test_lazy_async_get_media_source_hook(fake_hass: MagicMock) -> None:
     """Test Home Assistant's lazy async_get_media_source entry point."""
-    source = await am_ms.async_get_media_source(fake_hass)
-    assert source.domain == am_const.DOMAIN
+    source = await ziv_ms.async_get_media_source(fake_hass)
+    assert source.domain == ziv_const.DOMAIN
     assert len(fake_hass.http.views) == 2
 
 
@@ -408,61 +408,61 @@ async def test_edge_cases_corrupt_archives_etag_thumbnails_and_search_branches(
 ) -> None:
     """Cover edge cases: corrupt archives, ETag helpers, grayscale/disabled thumbs, cache eviction, and search scopes."""
     # Helper edge cases
-    assert am_ms.get_active_rar_backend({}) is None
-    norm = am_ms.normalize_folders_dict(
+    assert ziv_ms.get_active_rar_backend({}) is None
+    norm = ziv_ms.normalize_folders_dict(
         {"  ": "/skip", "empty_dict": {}, "valid": str(sample_media_tree["root"])}
     )
     assert list(norm) == ["valid"]
-    fallback_norm = am_ms.normalize_folders_dict(None, fallback_root=str(sample_media_tree["root"]))
+    fallback_norm = ziv_ms.normalize_folders_dict(None, fallback_root=str(sample_media_tree["root"]))
     assert "library" in fallback_norm
 
-    s_fallback = am_ms.build_runtime_settings(
+    s_fallback = ziv_ms.build_runtime_settings(
         data={
-            am_const.CONF_ROOT_DIR: str(sample_media_tree["root"]),
-            am_const.CONF_SORT_ORDER: "invalid_sort",
-            am_const.CONF_LIGHTBOX_SCOPE: "invalid_scope",
-            am_const.CONF_READING_DIRECTION: "invalid_dir",
-            am_const.CONF_FIT_MODE: "invalid_fit",
+            ziv_const.CONF_ROOT_DIR: str(sample_media_tree["root"]),
+            ziv_const.CONF_SORT_ORDER: "invalid_sort",
+            ziv_const.CONF_LIGHTBOX_SCOPE: "invalid_scope",
+            ziv_const.CONF_READING_DIRECTION: "invalid_dir",
+            ziv_const.CONF_FIT_MODE: "invalid_fit",
         }
     )
-    assert s_fallback.sort_order == am_const.DEFAULT_SORT_ORDER
-    assert s_fallback.lightbox_scope == am_const.DEFAULT_LIGHTBOX_SCOPE
-    assert s_fallback.default_reading_direction == am_const.DEFAULT_READING_DIRECTION
-    assert s_fallback.default_fit_mode == am_const.DEFAULT_FIT_MODE
+    assert s_fallback.sort_order == ziv_const.DEFAULT_SORT_ORDER
+    assert s_fallback.lightbox_scope == ziv_const.DEFAULT_LIGHTBOX_SCOPE
+    assert s_fallback.default_reading_direction == ziv_const.DEFAULT_READING_DIRECTION
+    assert s_fallback.default_fit_mode == ziv_const.DEFAULT_FIT_MODE
 
-    assert am_ms._is_invalid_or_hidden_archive_entry("") is True
-    assert am_ms._is_invalid_or_hidden_archive_entry("/abs.png") is True
-    assert am_ms._is_invalid_or_hidden_archive_entry("a/../b.png") is True
+    assert ziv_ms._is_invalid_or_hidden_archive_entry("") is True
+    assert ziv_ms._is_invalid_or_hidden_archive_entry("/abs.png") is True
+    assert ziv_ms._is_invalid_or_hidden_archive_entry("a/../b.png") is True
 
-    assert am_ms._etag_matches("*", '"abc"') is True
-    assert am_ms._etag_matches('"other", "abc"', 'W/"abc"') is True
-    assert am_ms._etag_matches('"nope"', '"abc"') is False
+    assert ziv_ms._etag_matches("*", '"abc"') is True
+    assert ziv_ms._etag_matches('"other", "abc"', 'W/"abc"') is True
+    assert ziv_ms._etag_matches('"nope"', '"abc"') is False
 
     # Grayscale mode thumbnail + corrupt bytes + HAS_PILLOW=False fallback
     gray_buf = io.BytesIO()
     Image.new("L", (400, 400), 128).save(gray_buf, format="PNG")
-    gray_webp = am_ms._generate_webp_thumbnail(gray_buf.getvalue(), 200)
+    gray_webp = ziv_ms._generate_webp_thumbnail(gray_buf.getvalue(), 200)
     assert gray_webp is not None
-    assert am_ms._generate_webp_thumbnail(b"not_an_image", 200) is None
+    assert ziv_ms._generate_webp_thumbnail(b"not_an_image", 200) is None
 
-    monkeypatch.setattr(am_ms, "HAS_PILLOW", False)
-    assert am_ms._generate_webp_thumbnail(gray_buf.getvalue(), 200) is None
-    monkeypatch.setattr(am_ms, "HAS_PILLOW", True)
+    monkeypatch.setattr(ziv_ms, "HAS_PILLOW", False)
+    assert ziv_ms._generate_webp_thumbnail(gray_buf.getvalue(), 200) is None
+    monkeypatch.setattr(ziv_ms, "HAS_PILLOW", True)
 
     # Corrupt CBZ returns [] gracefully
     bad_cbz = sample_media_tree["series_a"] / "corrupt.cbz"
     bad_cbz.write_bytes(b"not a valid zip file")
 
     missing_root = tmp_path / "gone_dir"
-    mgr = am_ms.ArchiveMediaManager(
+    mgr = ziv_ms.ZipImageViewerManager(
         fake_hass,
-        am_ms.build_runtime_settings(
+        ziv_ms.build_runtime_settings(
             data={
-                am_const.CONF_FOLDERS: {
+                ziv_const.CONF_FOLDERS: {
                     "lib": str(sample_media_tree["root"]),
                     "gone": str(missing_root),
                 },
-                am_const.CONF_ENABLE_THUMBNAILS: False,
+                ziv_const.CONF_ENABLE_THUMBNAILS: False,
             }
         ),
     )
@@ -492,17 +492,17 @@ async def test_edge_cases_corrupt_archives_etag_thumbnails_and_search_branches(
     await fake_hass.loop.create_task(_noop_coro())
 
     # Populate archive cache & test stale repair issue deletion + cache shrinking + clear_all_issues
-    fake_hass._issue_reg.issues[(am_const.DOMAIN, "folder_not_found_stale_old")] = {}
+    fake_hass._issue_reg.issues[(ziv_const.DOMAIN, "folder_not_found_stale_old")] = {}
     await mgr.async_check_repairs()
-    assert (am_const.DOMAIN, "folder_not_found_stale_old") not in fake_hass._issue_reg.issues
-    assert (am_const.DOMAIN, "folder_not_found_gone") in fake_hass._issue_reg.issues
+    assert (ziv_const.DOMAIN, "folder_not_found_stale_old") not in fake_hass._issue_reg.issues
+    assert (ziv_const.DOMAIN, "folder_not_found_gone") in fake_hass._issue_reg.issues
 
     mgr.apply_settings(
-        am_ms.build_runtime_settings(
+        ziv_ms.build_runtime_settings(
             data={
-                am_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])},
-                am_const.CONF_THUMBNAIL_SIZE: 240,
-                am_const.CONF_ARCHIVE_CACHE_SIZE: 64,
+                ziv_const.CONF_FOLDERS: {"lib": str(sample_media_tree["root"])},
+                ziv_const.CONF_THUMBNAIL_SIZE: 240,
+                ziv_const.CONF_ARCHIVE_CACHE_SIZE: 64,
             }
         )
     )
@@ -513,9 +513,9 @@ async def test_edge_cases_corrupt_archives_etag_thumbnails_and_search_branches(
     # Browse errors: traversal -> BrowseError, missing root folder -> BrowseError, unsupported disk file -> BrowseError
     src = mgr.source
     mgr.apply_settings(
-        am_ms.build_runtime_settings(
+        ziv_ms.build_runtime_settings(
             data={
-                am_const.CONF_FOLDERS: {
+                ziv_const.CONF_FOLDERS: {
                     "lib": str(sample_media_tree["root"]),
                     "gone": str(missing_root),
                 }
@@ -556,9 +556,9 @@ async def test_edge_cases_corrupt_archives_etag_thumbnails_and_search_branches(
     ).result == []
 
     # HTTP views: directory path on ThumbView -> 404; RarCannotExec on ItemView & ThumbView -> 404
-    req = make_mocked_request("GET", "/api/archive_media/thumb/...")
-    item_view = am_ms.ArchiveMediaView(fake_hass, mgr)
-    thumb_view = am_ms.ArchiveMediaThumbView(fake_hass, mgr)
+    req = make_mocked_request("GET", "/api/zip_image_viewer/thumb/...")
+    item_view = ziv_ms.ZipImageViewerView(fake_hass, mgr)
+    thumb_view = ziv_ms.ZipImageViewerThumbView(fake_hass, mgr)
 
     with pytest.raises(web.HTTPNotFound):
         await thumb_view.get(req, "lib/SeriesA")
@@ -569,7 +569,7 @@ async def test_edge_cases_corrupt_archives_etag_thumbnails_and_search_branches(
     def _fail_rar(*_a: Any, **_kw: Any) -> Any:
         raise rarfile.RarCannotExec("no unrar")
 
-    monkeypatch.setattr(am_ms.rarfile, "RarFile", _fail_rar)
+    monkeypatch.setattr(ziv_ms.rarfile, "RarFile", _fail_rar)
     with pytest.raises(web.HTTPNotFound):
         await item_view.get(req, "lib/SeriesA/broken_tool.cbr/01.png")
     with pytest.raises(web.HTTPNotFound):

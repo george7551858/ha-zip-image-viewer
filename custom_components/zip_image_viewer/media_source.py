@@ -171,7 +171,7 @@ class FolderConfig:
 
 @dataclass(frozen=True, slots=True)
 class RuntimeSettings:
-    """Normalized runtime settings for Archive Media."""
+    """Normalized runtime settings for Zip Image Viewer."""
 
     name: str
     folders: dict[str, FolderConfig]
@@ -458,11 +458,11 @@ def _read_archive_entry_sync(archive_path: Path, entry_name: str) -> bytes:
         return zf.read(entry_name)
 
 
-class ArchiveMediaManager:
-    """Singleton state manager backing ArchiveMediaSource, views, sensors, and buttons."""
+class ZipImageViewerManager:
+    """Singleton state manager backing ZipImageViewerSource, views, sensors, and buttons."""
 
     def __init__(self, hass: HomeAssistant, settings: RuntimeSettings) -> None:
-        """Initialize the Archive Media manager."""
+        """Initialize the Zip Image Viewer manager."""
         self.hass = hass
         self.settings = settings
         self.entry_id: str | None = None
@@ -487,7 +487,7 @@ class ArchiveMediaManager:
         self._listeners: list[Callable[[], None]] = []
         self._rar_issue_reported = False
 
-        self.source = ArchiveMediaSource(hass, self)
+        self.source = ZipImageViewerSource(hass, self)
         self.apply_settings(settings)
 
     def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -627,7 +627,7 @@ class ArchiveMediaManager:
         await self.async_check_repairs()
 
     def clear_all_issues(self) -> None:
-        """Remove all Archive Media repair issues (used on unload)."""
+        """Remove all Zip Image Viewer repair issues (used on unload)."""
         issue_reg = ir.async_get(self.hass)
         for domain_key, issue_id in list(issue_reg.issues):
             if domain_key == DOMAIN:
@@ -908,23 +908,23 @@ class ArchiveMediaManager:
         }
 
 
-async def async_get_media_source(hass: HomeAssistant) -> ArchiveMediaSource:
-    """Return the Archive Media source singleton (lazy media_source hook)."""
-    manager: ArchiveMediaManager | None = hass.data.get(DOMAIN)
+async def async_get_media_source(hass: HomeAssistant) -> ZipImageViewerSource:
+    """Return the Zip Image Viewer source singleton (lazy media_source hook)."""
+    manager: ZipImageViewerManager | None = hass.data.get(DOMAIN)
     if manager is None:
         settings = build_runtime_settings()
-        manager = ArchiveMediaManager(hass, settings)
+        manager = ZipImageViewerManager(hass, settings)
         hass.data[DOMAIN] = manager
-        hass.http.register_view(ArchiveMediaView(hass, manager))
-        hass.http.register_view(ArchiveMediaThumbView(hass, manager))
+        hass.http.register_view(ZipImageViewerView(hass, manager))
+        hass.http.register_view(ZipImageViewerThumbView(hass, manager))
     return manager.source
 
 
-class ArchiveMediaSource(MediaSource):
+class ZipImageViewerSource(MediaSource):
     """Provide local directories and CBZ/ZIP/CBR/RAR/CBT/TAR archives as media sources."""
 
-    def __init__(self, hass: HomeAssistant, manager: ArchiveMediaManager) -> None:
-        """Initialize the archive media source."""
+    def __init__(self, hass: HomeAssistant, manager: ZipImageViewerManager) -> None:
+        """Initialize the Zip Image Viewer media source."""
         super().__init__(DOMAIN)
         self.hass = hass
         self.manager = manager
@@ -1629,14 +1629,14 @@ class ArchiveMediaSource(MediaSource):
         return results
 
 
-class ArchiveMediaView(HomeAssistantView):
+class ZipImageViewerView(HomeAssistantView):
     """HTTP view to serve full-resolution original images from disk or archives."""
 
     url = f"{API_ITEM_URL_PREFIX}/{{path:.*}}"
     name = f"api:{DOMAIN}:item"
     requires_auth = True
 
-    def __init__(self, hass: HomeAssistant, manager: ArchiveMediaManager) -> None:
+    def __init__(self, hass: HomeAssistant, manager: ZipImageViewerManager) -> None:
         """Initialize the HTTP view."""
         self.hass = hass
         self.manager = manager
@@ -1709,14 +1709,14 @@ class ArchiveMediaView(HomeAssistantView):
         )
 
 
-class ArchiveMediaThumbView(HomeAssistantView):
+class ZipImageViewerThumbView(HomeAssistantView):
     """HTTP view to serve cached WebP thumbnails for fast Media Browser scrolling."""
 
     url = f"{API_THUMB_URL_PREFIX}/{{path:.*}}"
     name = f"api:{DOMAIN}:thumb"
     requires_auth = True
 
-    def __init__(self, hass: HomeAssistant, manager: ArchiveMediaManager) -> None:
+    def __init__(self, hass: HomeAssistant, manager: ZipImageViewerManager) -> None:
         """Initialize the thumbnail view."""
         self.hass = hass
         self.manager = manager

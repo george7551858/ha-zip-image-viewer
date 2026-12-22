@@ -1,6 +1,6 @@
 # Zip Image Viewer
 
-[![version](https://img.shields.io/badge/version-1.0.0-blue)](custom_components/archive_media/manifest.json)
+[![version](https://img.shields.io/badge/version-1.0.0-blue)](custom_components/zip_image_viewer/manifest.json)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.8%2B-41BDF5)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -15,7 +15,7 @@ A polished Home Assistant media source integration for browsing local image fold
   - Setup wizard and Reconfigure flow
   - 5-option settings menu: Add / Edit / Remove Folder, Display & Reading Settings, Performance & Cache Settings
   - One-time automatic import from legacy `configuration.yaml` without overwriting later UI changes
-- **Smart WebP Thumbnails & ETag Caching**: Bounded LRU WebP thumbnail endpoint (`/api/archive_media/thumb/...`) with `If-None-Match` / `304` caching for fast browsing while always serving full-resolution originals in the lightbox (`/api/archive_media/item/...`).
+- **Smart WebP Thumbnails & ETag Caching**: Bounded LRU WebP thumbnail endpoint (`/api/zip_image_viewer/thumb/...`) with `If-None-Match` / `304` caching for fast browsing while always serving full-resolution originals in the lightbox (`/api/zip_image_viewer/item/...`).
 - **Pro Multi-Language Lightbox Reader (Shadow DOM)**:
   - Reading direction toggle (`R`: LTR / RTL manga mode)
   - Single / double-page spread (`D`, automatically keeps wide landscape spreads solo)
@@ -30,11 +30,11 @@ A polished Home Assistant media source integration for browsing local image fold
 ### Option 1: HACS (Custom Repository)
 1. Open **HACS** in Home Assistant.
 2. Click the menu icon (top right) → **Custom repositories**.
-3. Add `https://github.com/george7551858/ha-archive-media` with category **Integration**.
+3. Add `https://github.com/george7551858/ha-zip-image-viewer` with category **Integration**.
 4. Search for and install **Zip Image Viewer**, then restart Home Assistant.
 
 ### Option 2: Manual Installation
-1. Copy `custom_components/archive_media` into your Home Assistant `custom_components/` directory.
+1. Copy `custom_components/zip_image_viewer` into your Home Assistant `custom_components/` directory.
 2. Restart Home Assistant.
 
 ### Configuration
@@ -45,8 +45,8 @@ Go to **Settings → Devices & Services → Add Integration → Zip Image Viewer
 - Debian / Ubuntu: `sudo apt install unar` or `sudo apt install p7zip-full`
 
 ## Services (Actions)
-- `archive_media.clear_cache`: Clears all cached archive listings, folder covers, and WebP thumbnails.
-- `archive_media.rescan_folders`: Clears all caches and re-verifies accessibility of all configured folders and repair issues.
+- `zip_image_viewer.clear_cache`: Clears all cached archive listings, folder covers, and WebP thumbnails.
+- `zip_image_viewer.rescan_folders`: Clears all caches and re-verifies accessibility of all configured folders and repair issues.
 
 ---
 
@@ -78,11 +78,11 @@ Home Assistant 的本地圖片與漫畫壓縮檔瀏覽整合，支援直接瀏�
 #### 方式一：透過 HACS（自訂儲存庫）
 1. 在 Home Assistant 中開啟 **HACS**。
 2. 點擊右上角選單 → **自訂儲存庫（Custom repositories）**。
-3. 輸入儲存庫網址：`https://github.com/george7551858/ha-archive-media`，類別選擇 **整合（Integration）**。
+3. 輸入儲存庫網址：`https://github.com/george7551858/ha-zip-image-viewer`，類別選擇 **整合（Integration）**。
 4. 搜尋並安裝 **Zip Image Viewer**，完成後重新啟動 Home Assistant。
 
 #### 方式二：手動安裝
-1. 將 `custom_components/archive_media` 複製至 Home Assistant 設定目錄下的 `custom_components/archive_media/`。
+1. 將 `custom_components/zip_image_viewer` 複製至 Home Assistant 設定目錄下的 `custom_components/zip_image_viewer/`。
 2. 重新啟動 Home Assistant。
 
 ### 設定
@@ -93,5 +93,5 @@ Home Assistant 的本地圖片與漫畫壓縮檔瀏覽整合，支援直接瀏�
 - Debian / Ubuntu：`sudo apt install unar` 或 `sudo apt install p7zip-full`
 
 ### 服務（Actions）
-- `archive_media.clear_cache`：清除所有壓縮檔索引、封面與 WebP 縮圖快取。
-- `archive_media.rescan_folders`：清除快取並重新檢查所有資料夾狀態與維修通知。
+- `zip_image_viewer.clear_cache`：清除所有壓縮檔索引、封面與 WebP 縮圖快取。
+- `zip_image_viewer.rescan_folders`：清除快取並重新檢查所有資料夾狀態與維修通知。

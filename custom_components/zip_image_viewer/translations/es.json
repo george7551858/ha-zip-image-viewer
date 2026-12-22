@@ -168,7 +168,7 @@
   "selector": {
     "lightbox_scope": {
       "options": {
-        "archive_media": "Carpetas configuradas (solo esta integración)",
+        "zip_image_viewer": "Carpetas configuradas (solo esta integración)",
         "all": "Todo (incluidas otras carpetas multimedia)",
         "disabled": "No usar"
       }
