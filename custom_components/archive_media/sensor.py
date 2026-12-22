@@ -54,7 +54,7 @@ class _ArchiveMediaBaseSensor(SensorEntity):
             entry_type=DeviceEntryType.SERVICE,
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer="Archive Media",
+            manufacturer="Zip Image Viewer",
             sw_version=FRONTEND_VERSION,
         )
         self._unsub: Callable[[], None] | None = None

@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "设置 Archive Media",
+        "title": "设置 Zip Image Viewer",
         "description": "添加第一个包含图片或 CBZ/ZIP/CBR/RAR/CBT/TAR 压缩包的本地文件夹。",
         "data": {
           "name": "显示名称",
@@ -17,7 +17,7 @@
           "folder_id": "用于 media-source URI 的稳定标识符，留空则自动使用文件夹名称。",
           "path": "主机上该文件夹的绝对路径。",
           "cover_depth": "0 禁用文件夹封面；1 仅扫描直接图片；2 及以上会探测子压缩包或子文件夹。",
-          "show_in_root": "是否在 Archive Media 顶层直接显示此文件夹。"
+          "show_in_root": "是否在 Zip Image Viewer 顶层直接显示此文件夹。"
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "重新配置 Archive Media",
+        "title": "重新配置 Zip Image Viewer",
         "description": "更新主要显示名称与默认阅读偏好。",
         "data": {
           "name": "显示名称",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "文件夹 ID 不能包含斜杠、空字符或 '.' / '..'。"
     },
     "abort": {
-      "already_configured": "Archive Media 已配置完成，请使用“配置”来管理文件夹与选项。",
+      "already_configured": "Zip Image Viewer 已配置完成，请使用“配置”来管理文件夹与选项。",
       "reconfigure_successful": "重新配置已成功应用。"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "配置 Archive Media",
+        "title": "配置 Zip Image Viewer",
         "description": "当前已配置的文件夹（{folder_count} 个）：\n{folder_list}\n\n已检测 RAR/CBR 解压工具：`{rar_tool}`\n\n请选择要执行的操作：",
         "menu_options": {
           "add_folder": "添加媒体文件夹",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "添加媒体文件夹",
-        "description": "将新的本地文件夹加入 Archive Media。",
+        "description": "将新的本地文件夹加入 Zip Image Viewer。",
         "data": {
           "folder_id": "文件夹 ID（可选）",
           "label": "显示标签（可选）",
@@ -81,7 +81,7 @@
           "label": "在媒体浏览器中显示的易读名称。",
           "path": "主机上该文件夹的绝对路径。",
           "cover_depth": "0 禁用文件夹封面；1 仅扫描直接图片；2 及以上会探测子压缩包或子文件夹。",
-          "show_in_root": "是否在 Archive Media 顶层直接显示此文件夹。"
+          "show_in_root": "是否在 Zip Image Viewer 顶层直接显示此文件夹。"
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "在媒体浏览器中显示的易读名称。",
           "path": "主机上该文件夹的绝对路径。",
           "cover_depth": "0 禁用文件夹封面；1 仅扫描直接图片；2 及以上会探测子压缩包或子文件夹。",
-          "show_in_root": "是否在 Archive Media 顶层直接显示此文件夹。"
+          "show_in_root": "是否在 Zip Image Viewer 顶层直接显示此文件夹。"
         }
       },
       "remove_folder": {
@@ -230,11 +230,11 @@
   "issues": {
     "folder_not_found": {
       "title": "无法访问媒体文件夹：{folder_id}",
-      "description": "已配置的文件夹 `{folder_id}`（路径 `{path}`）不存在或当前无法访问（例如外接硬盘未挂载）。请挂载磁盘或在 Archive Media 设置中更新路径，然后点击“重新扫描文件夹”。"
+      "description": "已配置的文件夹 `{folder_id}`（路径 `{path}`）不存在或当前无法访问（例如外接硬盘未挂载）。请挂载磁盘或在 Zip Image Viewer 设置中更新路径，然后点击“重新扫描文件夹”。"
     },
     "rar_tool_missing": {
       "title": "找不到 RAR 解压工具",
-      "description": "Archive Media 检测到 `.cbr` 或 `.rar` 压缩包，但系统上未找到支持的解压工具（`unrar`、`unar`、`7z` 或 `7zz`）。请安装上述任一工具以浏览 RAR/CBR 压缩包。"
+      "description": "Zip Image Viewer 检测到 `.cbr` 或 `.rar` 压缩包，但系统上未找到支持的解压工具（`unrar`、`unar`、`7z` 或 `7zz`）。请安装上述任一工具以浏览 RAR/CBR 压缩包。"
     }
   },
   "exceptions": {

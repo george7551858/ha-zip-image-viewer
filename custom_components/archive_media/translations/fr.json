@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "Configurer Archive Media",
+        "title": "Configurer Zip Image Viewer",
         "description": "Ajoutez votre premier dossier local contenant des images ou des archives CBZ/ZIP/CBR/RAR/CBT/TAR.",
         "data": {
           "name": "Nom d'affichage",
@@ -17,7 +17,7 @@
           "folder_id": "Identifiant stable pour les URI media-source. Laissez vide pour utiliser le nom du dossier.",
           "path": "Chemin absolu du répertoire sur cet hôte.",
           "cover_depth": "0 désactive les couvertures ; 1 parcourt les images directes ; 2+ explore les archives et sous-dossiers.",
-          "show_in_root": "Afficher ce dossier directement au premier niveau d'Archive Media."
+          "show_in_root": "Afficher ce dossier directement au premier niveau de Zip Image Viewer."
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "Reconfigurer Archive Media",
+        "title": "Reconfigurer Zip Image Viewer",
         "description": "Mettez à jour le nom d'affichage principal et les préférences de lecture par défaut.",
         "data": {
           "name": "Nom d'affichage",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "L'ID du dossier ne peut pas contenir de barres obliques, d'octets nuls ni '.' / '..'."
     },
     "abort": {
-      "already_configured": "Archive Media est déjà configuré. Utilisez Configurer pour gérer les dossiers et les options.",
+      "already_configured": "Zip Image Viewer est déjà configuré. Utilisez Configurer pour gérer les dossiers et les options.",
       "reconfigure_successful": "Reconfiguration terminée avec succès."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Configurer Archive Media",
+        "title": "Configurer Zip Image Viewer",
         "description": "Dossiers configurés ({folder_count}) :\n{folder_list}\n\nOutil RAR/CBR détecté : `{rar_tool}`\n\nChoisissez une action ci-dessous :",
         "menu_options": {
           "add_folder": "Ajouter un dossier média",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "Ajouter un dossier média",
-        "description": "Montez un nouveau dossier local dans Archive Media.",
+        "description": "Montez un nouveau dossier local dans Zip Image Viewer.",
         "data": {
           "folder_id": "ID du dossier (optionnel)",
           "label": "Libellé d'affichage (optionnel)",
@@ -81,7 +81,7 @@
           "label": "Nom convivial affiché dans le navigateur multimédia.",
           "path": "Chemin absolu du répertoire sur cet hôte.",
           "cover_depth": "0 désactive les couvertures ; 1 parcourt les images directes ; 2+ explore les archives et sous-dossiers.",
-          "show_in_root": "Afficher ce dossier directement au premier niveau d'Archive Media."
+          "show_in_root": "Afficher ce dossier directement au premier niveau de Zip Image Viewer."
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "Nom convivial affiché dans le navigateur multimédia.",
           "path": "Chemin absolu du répertoire sur cet hôte.",
           "cover_depth": "0 désactive les couvertures ; 1 parcourt les images directes ; 2+ explore les archives et sous-dossiers.",
-          "show_in_root": "Afficher ce dossier directement au premier niveau d'Archive Media."
+          "show_in_root": "Afficher ce dossier directement au premier niveau de Zip Image Viewer."
         }
       },
       "remove_folder": {
@@ -234,7 +234,7 @@
     },
     "rar_tool_missing": {
       "title": "Outil d'extraction RAR introuvable",
-      "description": "Archive Media a détecté une archive `.cbr` ou `.rar`, mais aucun outil compatible (`unrar`, `unar`, `7z` ou `7zz`) n'est installé sur l'hôte. Installez l'un de ces outils pour parcourir les archives RAR/CBR."
+      "description": "Zip Image Viewer a détecté une archive `.cbr` ou `.rar`, mais aucun outil compatible (`unrar`, `unar`, `7z` ou `7zz`) n'est installé sur l'hôte. Installez l'un de ces outils pour parcourir les archives RAR/CBR."
     }
   },
   "exceptions": {

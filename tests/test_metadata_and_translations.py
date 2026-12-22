@@ -34,6 +34,7 @@ def test_manifest_hassfest_key_order_and_fields() -> None:
         f"Manifest keys after domain/name must be sorted alphabetically: {keys[2:]}"
     )
     assert manifest["domain"] == "archive_media"
+    assert manifest["name"] == "Zip Image Viewer"
     assert manifest["config_flow"] is True
     assert manifest["single_config_entry"] is True
 
@@ -41,7 +42,7 @@ def test_manifest_hassfest_key_order_and_fields() -> None:
 def test_hacs_and_icons_json_valid() -> None:
     """Ensure hacs.json and icons.json are valid and complete."""
     hacs = json.loads((REPO_ROOT / "hacs.json").read_text(encoding="utf-8"))
-    assert hacs["name"] == "Archive Media"
+    assert hacs["name"] == "Zip Image Viewer"
 
     icons = json.loads((COMP_DIR / "icons.json").read_text(encoding="utf-8"))
     assert set(icons["entity"]["sensor"]) == {
@@ -59,8 +60,6 @@ def test_brand_icons_rgba_and_no_duplicate_logos() -> None:
     expected = {
         "icon.png": (256, 256),
         "icon@2x.png": (512, 512),
-        "dark_icon.png": (256, 256),
-        "dark_icon@2x.png": (512, 512),
     }
     actual_files = {p.name for p in brand_dir.glob("*.png")}
     assert actual_files == set(expected), (

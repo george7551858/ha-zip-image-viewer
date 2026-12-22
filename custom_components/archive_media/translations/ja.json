@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "Archive Media のセットアップ",
+        "title": "Zip Image Viewer のセットアップ",
         "description": "画像または CBZ/ZIP/CBR/RAR/CBT/TAR アーカイブを含む最初のローカルフォルダを追加します。",
         "data": {
           "name": "表示名",
@@ -17,7 +17,7 @@
           "folder_id": "media-source URI で使用される固定識別子です。空欄の場合はフォルダ名から自動生成されます。",
           "path": "このホスト上のディレクトリの絶対パスです。",
           "cover_depth": "0 はカバー無効、1 は直下の画像のみ、2 以上は子アーカイブやサブフォルダも探索します。",
-          "show_in_root": "Archive Media のトップレベルにこのフォルダを直接表示します。"
+          "show_in_root": "Zip Image Viewer のトップレベルにこのフォルダを直接表示します。"
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "Archive Media の再設定",
+        "title": "Zip Image Viewer の再設定",
         "description": "主な表示名とデフォルトの読み取り設定を更新します。",
         "data": {
           "name": "表示名",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "フォルダ ID にスラッシュ、ヌルバイト、'.' または '..' は使用できません。"
     },
     "abort": {
-      "already_configured": "Archive Media はすでに設定済みです。「設定」からフォルダとオプションを管理してください。",
+      "already_configured": "Zip Image Viewer はすでに設定済みです。「設定」からフォルダとオプションを管理してください。",
       "reconfigure_successful": "再設定が完了しました。"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Archive Media の設定",
+        "title": "Zip Image Viewer の設定",
         "description": "設定済みフォルダ（{folder_count} 件）：\n{folder_list}\n\n検出された RAR/CBR ツール：`{rar_tool}`\n\n以下から操作を選択してください：",
         "menu_options": {
           "add_folder": "メディアフォルダを追加",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "メディアフォルダを追加",
-        "description": "新しいローカルフォルダを Archive Media に追加します。",
+        "description": "新しいローカルフォルダを Zip Image Viewer に追加します。",
         "data": {
           "folder_id": "フォルダ ID（任意）",
           "label": "表示ラベル（任意）",
@@ -81,7 +81,7 @@
           "label": "メディアブラウザに表示される分かりやすい名前です。",
           "path": "このホスト上のディレクトリの絶対パスです。",
           "cover_depth": "0 はカバー無効、1 は直下の画像のみ、2 以上は子アーカイブやサブフォルダも探索します。",
-          "show_in_root": "Archive Media のトップレベルにこのフォルダを直接表示します。"
+          "show_in_root": "Zip Image Viewer のトップレベルにこのフォルダを直接表示します。"
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "メディアブラウザに表示される分かりやすい名前です。",
           "path": "このホスト上のディレクトリの絶対パスです。",
           "cover_depth": "0 はカバー無効、1 は直下の画像のみ、2 以上は子アーカイブやサブフォルダも探索します。",
-          "show_in_root": "Archive Media のトップレベルにこのフォルダを直接表示します。"
+          "show_in_root": "Zip Image Viewer のトップレベルにこのフォルダを直接表示します。"
         }
       },
       "remove_folder": {
@@ -230,7 +230,7 @@
   "issues": {
     "folder_not_found": {
       "title": "メディアフォルダが利用できません: {folder_id}",
-      "description": "設定されたフォルダ `{folder_id}`（`{path}`）が存在しないかアクセスできません（例：外付けドライブが未マウント）。ドライブをマウントするか Archive Media の設定でパスを更新し、「フォルダを再スキャン」を押してください。"
+      "description": "設定されたフォルダ `{folder_id}`（`{path}`）が存在しないかアクセスできません（例：外付けドライブが未マウント）。ドライブをマウントするか Zip Image Viewer の設定でパスを更新し、「フォルダを再スキャン」を押してください。"
     },
     "rar_tool_missing": {
       "title": "RAR 展開ツールが見つかりません",

@@ -1,4 +1,4 @@
-# Archive Media
+# Zip Image Viewer
 
 [![version](https://img.shields.io/badge/version-1.0.0-blue)](custom_components/archive_media/manifest.json)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.8%2B-41BDF5)](https://www.home-assistant.io/)
@@ -31,14 +31,14 @@ A polished Home Assistant media source integration for browsing local image fold
 1. Open **HACS** in Home Assistant.
 2. Click the menu icon (top right) → **Custom repositories**.
 3. Add `https://github.com/george7551858/ha-archive-media` with category **Integration**.
-4. Search for and install **Archive Media**, then restart Home Assistant.
+4. Search for and install **Zip Image Viewer**, then restart Home Assistant.
 
 ### Option 2: Manual Installation
 1. Copy `custom_components/archive_media` into your Home Assistant `custom_components/` directory.
 2. Restart Home Assistant.
 
 ### Configuration
-Go to **Settings → Devices & Services → Add Integration → Archive Media** (existing `configuration.yaml` blocks are automatically imported once).
+Go to **Settings → Devices & Services → Add Integration → Zip Image Viewer** (existing `configuration.yaml` blocks are automatically imported once).
 
 ### Optional: RAR/CBR Extraction Tools
 - macOS (Homebrew): `brew install unar` or `brew install sevenzip`
@@ -79,14 +79,14 @@ Home Assistant 的本地圖片與漫畫壓縮檔瀏覽整合，支援直接瀏�
 1. 在 Home Assistant 中開啟 **HACS**。
 2. 點擊右上角選單 → **自訂儲存庫（Custom repositories）**。
 3. 輸入儲存庫網址：`https://github.com/george7551858/ha-archive-media`，類別選擇 **整合（Integration）**。
-4. 搜尋並安裝 **Archive Media**，完成後重新啟動 Home Assistant。
+4. 搜尋並安裝 **Zip Image Viewer**，完成後重新啟動 Home Assistant。
 
 #### 方式二：手動安裝
 1. 將 `custom_components/archive_media` 複製至 Home Assistant 設定目錄下的 `custom_components/archive_media/`。
 2. 重新啟動 Home Assistant。
 
 ### 設定
-前往 **設定 → 裝置與服務 → 新增整合 → Archive Media** 即可透過 UI 設定（若已有舊版 `configuration.yaml` 設定，將自動匯入一次）。
+前往 **設定 → 裝置與服務 → 新增整合 → Zip Image Viewer** 即可透過 UI 設定（若已有舊版 `configuration.yaml` 設定，將自動匯入一次）。
 
 ### 選用：安裝 RAR/CBR 解壓縮工具
 - macOS (Homebrew)：`brew install unar` 或 `brew install sevenzip`

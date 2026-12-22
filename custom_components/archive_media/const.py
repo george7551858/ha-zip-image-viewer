@@ -71,7 +71,7 @@ FIT_MODES: tuple[str, ...] = (
 )
 
 # Defaults
-DEFAULT_NAME = "Archive Media"
+DEFAULT_NAME = "Zip Image Viewer"
 DEFAULT_ROOT_DIR = "/media"
 DEFAULT_COVER_DEPTH = 1
 DEFAULT_SHOW_IN_ROOT = True

@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "Set up Archive Media",
+        "title": "Set up Zip Image Viewer",
         "description": "Add your first local folder containing images or CBZ/ZIP/CBR/RAR/CBT/TAR archives.",
         "data": {
           "name": "Display name",
@@ -17,7 +17,7 @@
           "folder_id": "Stable identifier used in media-source URIs. Leave blank to derive from the folder name.",
           "path": "Absolute filesystem path to the directory on this host.",
           "cover_depth": "0 disables folder covers; 1 scans direct images; 2+ peeks into child archives and subfolders.",
-          "show_in_root": "Display this folder directly at the top level of Archive Media."
+          "show_in_root": "Display this folder directly at the top level of Zip Image Viewer."
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "Reconfigure Archive Media",
+        "title": "Reconfigure Zip Image Viewer",
         "description": "Update primary display and default reading preferences.",
         "data": {
           "name": "Display name",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "Folder ID cannot contain slashes, null bytes, or '.' / '..'."
     },
     "abort": {
-      "already_configured": "Archive Media is already configured. Use Configure to manage folders and options.",
+      "already_configured": "Zip Image Viewer is already configured. Use Configure to manage folders and options.",
       "reconfigure_successful": "Reconfiguration completed successfully."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Configure Archive Media",
+        "title": "Configure Zip Image Viewer",
         "description": "Configured folders ({folder_count}):\n{folder_list}\n\nDetected RAR/CBR extractor: `{rar_tool}`\n\nChoose an action below:",
         "menu_options": {
           "add_folder": "Add media folder",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "Add media folder",
-        "description": "Mount a new local folder into Archive Media.",
+        "description": "Mount a new local folder into Zip Image Viewer.",
         "data": {
           "folder_id": "Folder ID (optional)",
           "label": "Display label (optional)",
@@ -81,7 +81,7 @@
           "label": "Friendly name displayed in Media Browser.",
           "path": "Absolute filesystem path to the directory on this host.",
           "cover_depth": "0 disables folder covers; 1 scans direct images; 2+ peeks into child archives and subfolders.",
-          "show_in_root": "Display this folder directly at the top level of Archive Media."
+          "show_in_root": "Display this folder directly at the top level of Zip Image Viewer."
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "Friendly name displayed in Media Browser.",
           "path": "Absolute filesystem path to the directory on this host.",
           "cover_depth": "0 disables folder covers; 1 scans direct images; 2+ peeks into child archives and subfolders.",
-          "show_in_root": "Display this folder directly at the top level of Archive Media."
+          "show_in_root": "Display this folder directly at the top level of Zip Image Viewer."
         }
       },
       "remove_folder": {
@@ -168,7 +168,7 @@
   "selector": {
     "lightbox_scope": {
       "options": {
-        "archive_media": "Configured folders (Archive Media only)",
+        "archive_media": "Configured folders (Zip Image Viewer only)",
         "all": "All (including other media folders)",
         "disabled": "Disabled"
       }
@@ -230,11 +230,11 @@
   "issues": {
     "folder_not_found": {
       "title": "Media folder unavailable: {folder_id}",
-      "description": "The configured folder `{folder_id}` at `{path}` does not exist or is currently inaccessible (for example, an unmounted external drive). Mount the drive or update the path in Archive Media settings, then press Rescan folders."
+      "description": "The configured folder `{folder_id}` at `{path}` does not exist or is currently inaccessible (for example, an unmounted external drive). Mount the drive or update the path in Zip Image Viewer settings, then press Rescan folders."
     },
     "rar_tool_missing": {
       "title": "RAR extraction tool not found",
-      "description": "Archive Media encountered a `.cbr` or `.rar` archive, but no supported extractor (`unrar`, `unar`, `7z`, or `7zz`) was found on the host. Install one of these tools to browse RAR/CBR archives."
+      "description": "Zip Image Viewer encountered a `.cbr` or `.rar` archive, but no supported extractor (`unrar`, `unar`, `7z`, or `7zz`) was found on the host. Install one of these tools to browse RAR/CBR archives."
     }
   },
   "exceptions": {

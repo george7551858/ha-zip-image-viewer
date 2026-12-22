@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "設定 Archive Media",
+        "title": "設定 Zip Image Viewer",
         "description": "新增第一個包含圖片或 CBZ/ZIP/CBR/RAR/CBT/TAR 壓縮檔的本地資料夾。",
         "data": {
           "name": "顯示名稱",
@@ -17,7 +17,7 @@
           "folder_id": "用於 media-source URI 的穩定識別碼，留白則自動以資料夾名稱建立。",
           "path": "主機上該資料夾的絕對路徑。",
           "cover_depth": "0 為停用資料夾封面；1 為僅掃描直接圖片；2 以上會往子壓縮檔或子資料夾探測。",
-          "show_in_root": "是否在 Archive Media 根層級直接顯示此資料夾。"
+          "show_in_root": "是否在 Zip Image Viewer 根層級直接顯示此資料夾。"
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "重新設定 Archive Media",
+        "title": "重新設定 Zip Image Viewer",
         "description": "更新主要顯示名稱與預設閱讀偏好。",
         "data": {
           "name": "顯示名稱",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "資料夾 ID 不可包含斜線、空字元或 '.' / '..'。"
     },
     "abort": {
-      "already_configured": "Archive Media 已經設定完成，請使用「設定」來管理資料夾與選項。",
+      "already_configured": "Zip Image Viewer 已經設定完成，請使用「設定」來管理資料夾與選項。",
       "reconfigure_successful": "重新設定已成功套用。"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "設定 Archive Media",
+        "title": "設定 Zip Image Viewer",
         "description": "目前已設定的資料夾（{folder_count} 個）：\n{folder_list}\n\n已偵測 RAR/CBR 解壓縮工具：`{rar_tool}`\n\n請選擇要進行的操作：",
         "menu_options": {
           "add_folder": "新增媒體資料夾",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "新增媒體資料夾",
-        "description": "將新的本地資料夾加入 Archive Media。",
+        "description": "將新的本地資料夾加入 Zip Image Viewer。",
         "data": {
           "folder_id": "資料夾 ID（選填）",
           "label": "顯示標籤（選填）",
@@ -81,7 +81,7 @@
           "label": "在媒體瀏覽器中顯示的易讀名稱。",
           "path": "主機上該資料夾的絕對路徑。",
           "cover_depth": "0 為停用資料夾封面；1 為僅掃描直接圖片；2 以上會往子壓縮檔或子資料夾探測。",
-          "show_in_root": "是否在 Archive Media 根層級直接顯示此資料夾。"
+          "show_in_root": "是否在 Zip Image Viewer 根層級直接顯示此資料夾。"
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "在媒體瀏覽器中顯示的易讀名稱。",
           "path": "主機上該資料夾的絕對路徑。",
           "cover_depth": "0 為停用資料夾封面；1 為僅掃描直接圖片；2 以上會往子壓縮檔或子資料夾探測。",
-          "show_in_root": "是否在 Archive Media 根層級直接顯示此資料夾。"
+          "show_in_root": "是否在 Zip Image Viewer 根層級直接顯示此資料夾。"
         }
       },
       "remove_folder": {
@@ -230,11 +230,11 @@
   "issues": {
     "folder_not_found": {
       "title": "無法存取媒體資料夾：{folder_id}",
-      "description": "已設定的資料夾 `{folder_id}`（路徑 `{path}`）不存在或目前無法存取（例如外接硬碟未掛載）。請掛載磁碟或在 Archive Media 設定中更新路徑，然後點擊「重新掃描資料夾」。"
+      "description": "已設定的資料夾 `{folder_id}`（路徑 `{path}`）不存在或目前無法存取（例如外接硬碟未掛載）。請掛載磁碟或在 Zip Image Viewer 設定中更新路徑，然後點擊「重新掃描資料夾」。"
     },
     "rar_tool_missing": {
       "title": "找不到 RAR 解壓縮工具",
-      "description": "Archive Media 偵測到 `.cbr` 或 `.rar` 壓縮檔，但系統上找不到支援的解壓縮工具（`unrar`、`unar`、`7z` 或 `7zz`）。請安裝上述任一工具以瀏覽 RAR/CBR 壓縮檔。"
+      "description": "Zip Image Viewer 偵測到 `.cbr` 或 `.rar` 壓縮檔，但系統上找不到支援的解壓縮工具（`unrar`、`unar`、`7z` 或 `7zz`）。請安裝上述任一工具以瀏覽 RAR/CBR 壓縮檔。"
     }
   },
   "exceptions": {

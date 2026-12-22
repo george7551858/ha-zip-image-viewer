@@ -300,6 +300,9 @@ test("intercepts show-dialog, matches CJK+[bracket] URL, syncs WS config, and re
 
   // Matched index 1 ("02.png") from percent-encoded CJK + bracket URL
   assert.equal(sr.querySelector("#am-counter").textContent, "2 / 3");
+  // Brand corner icon badge present so user knows Zip Image Viewer replaced native viewer
+  assert.ok(sr.querySelector("#am-brand-icon"));
+  assert.ok(sr.innerHTML.includes('title="Zip Image Viewer"'));
   // Applied zh-Hant translation + RTL + fit_width from backend WS config
   assert.equal(sr.querySelector("#am-rtl").textContent, "右→左");
   assert.equal(sr.querySelector("#am-fit").textContent, "適寬");

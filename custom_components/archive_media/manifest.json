@@ -1,6 +1,6 @@
 {
   "domain": "archive_media",
-  "name": "Archive Media",
+  "name": "Zip Image Viewer",
   "codeowners": ["@george7551858"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "media_source"],

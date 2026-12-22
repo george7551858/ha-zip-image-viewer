@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "Archive Media 설정",
+        "title": "Zip Image Viewer 설정",
         "description": "이미지 또는 CBZ/ZIP/CBR/RAR/CBT/TAR 압축 파일이 포함된 첫 번째 로컬 폴더를 추가하세요.",
         "data": {
           "name": "표시 이름",
@@ -17,7 +17,7 @@
           "folder_id": "media-source URI에 사용되는 고정 식별자입니다. 비워 두면 폴더 이름에서 자동 생성됩니다.",
           "path": "이 호스트에 있는 디렉터리의 절대 경로입니다.",
           "cover_depth": "0은 표지 비활성화, 1은 직접 이미지 검색, 2 이상은 하위 압축 파일 및 폴더를 탐색합니다.",
-          "show_in_root": "Archive Media 최상위 목록에 이 폴더를 직접 표시합니다."
+          "show_in_root": "Zip Image Viewer 최상위 목록에 이 폴더를 직접 표시합니다."
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "Archive Media 재구성",
+        "title": "Zip Image Viewer 재구성",
         "description": "기본 표시 이름과 읽기 환경설정을 업데이트합니다.",
         "data": {
           "name": "표시 이름",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "폴더 ID에는 슬래시, 널 문자 또는 '.' / '..'를 포함할 수 없습니다."
     },
     "abort": {
-      "already_configured": "Archive Media가 이미 구성되어 있습니다. '구성'에서 폴더 및 옵션을 관리하세요.",
+      "already_configured": "Zip Image Viewer가 이미 구성되어 있습니다. '구성'에서 폴더 및 옵션을 관리하세요.",
       "reconfigure_successful": "재구성이 완료되었습니다."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Archive Media 구성",
+        "title": "Zip Image Viewer 구성",
         "description": "구성된 폴더 ({folder_count}개):\n{folder_list}\n\n감지된 RAR/CBR 도구: `{rar_tool}`\n\n아래에서 작업을 선택하세요:",
         "menu_options": {
           "add_folder": "미디어 폴더 추가",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "미디어 폴더 추가",
-        "description": "새 로컬 폴더를 Archive Media에 추가합니다.",
+        "description": "새 로컬 폴더를 Zip Image Viewer에 추가합니다.",
         "data": {
           "folder_id": "폴더 ID (선택 사항)",
           "label": "표시 레이블 (선택 사항)",
@@ -81,7 +81,7 @@
           "label": "미디어 브라우저에 표시되는 친숙한 이름입니다.",
           "path": "이 호스트에 있는 디렉터리의 절대 경로입니다.",
           "cover_depth": "0은 표지 비활성화, 1은 직접 이미지 검색, 2 이상은 하위 압축 파일 및 폴더를 탐색합니다.",
-          "show_in_root": "Archive Media 최상위 목록에 이 폴더를 직접 표시합니다."
+          "show_in_root": "Zip Image Viewer 최상위 목록에 이 폴더를 직접 표시합니다."
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "미디어 브라우저에 표시되는 친숙한 이름입니다.",
           "path": "이 호스트에 있는 디렉터리의 절대 경로입니다.",
           "cover_depth": "0은 표지 비활성화, 1은 직접 이미지 검색, 2 이상은 하위 압축 파일 및 폴더를 탐색합니다.",
-          "show_in_root": "Archive Media 최상위 목록에 이 폴더를 직접 표시합니다."
+          "show_in_root": "Zip Image Viewer 최상위 목록에 이 폴더를 직접 표시합니다."
         }
       },
       "remove_folder": {
@@ -230,7 +230,7 @@
   "issues": {
     "folder_not_found": {
       "title": "미디어 폴더 사용 불가: {folder_id}",
-      "description": "구성된 폴더 `{folder_id}`(`{path}`)가 없거나 접근할 수 없습니다(예: 외장 드라이브 미마운트). 드라이브를 마운트하거나 Archive Media 설정에서 경로를 수정한 뒤 '폴더 다시 스캔'을 누르세요."
+      "description": "구성된 폴더 `{folder_id}`(`{path}`)가 없거나 접근할 수 없습니다(예: 외장 드라이브 미마운트). 드라이브를 마운트하거나 Zip Image Viewer 설정에서 경로를 수정한 뒤 '폴더 다시 스캔'을 누르세요."
     },
     "rar_tool_missing": {
       "title": "RAR 압축 해제 도구를 찾을 수 없음",

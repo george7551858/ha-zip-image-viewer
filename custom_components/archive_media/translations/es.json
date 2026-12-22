@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "Configurar Archive Media",
+        "title": "Configurar Zip Image Viewer",
         "description": "Añade tu primera carpeta local con imágenes o archivos comprimidos CBZ/ZIP/CBR/RAR/CBT/TAR.",
         "data": {
           "name": "Nombre visible",
@@ -17,7 +17,7 @@
           "folder_id": "Identificador estable para los URI media-source. Déjalo vacío para derivarlo del nombre de la carpeta.",
           "path": "Ruta absoluta del directorio en este equipo.",
           "cover_depth": "0 desactiva portadas; 1 busca imágenes directas; 2+ explora archivos comprimidos y subcarpetas.",
-          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Archive Media."
+          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Zip Image Viewer."
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "Reconfigurar Archive Media",
+        "title": "Reconfigurar Zip Image Viewer",
         "description": "Actualiza el nombre visible principal y las preferencias de lectura predeterminadas.",
         "data": {
           "name": "Nombre visible",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "El ID de carpeta no puede contener barras, bytes nulos ni '.' / '..'."
     },
     "abort": {
-      "already_configured": "Archive Media ya está configurado. Usa Configurar para gestionar carpetas y opciones.",
+      "already_configured": "Zip Image Viewer ya está configurado. Usa Configurar para gestionar carpetas y opciones.",
       "reconfigure_successful": "Reconfiguración completada correctamente."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Configurar Archive Media",
+        "title": "Configurar Zip Image Viewer",
         "description": "Carpetas configuradas ({folder_count}):\n{folder_list}\n\nHerramienta RAR/CBR detectada: `{rar_tool}`\n\nElige una acción:",
         "menu_options": {
           "add_folder": "Añadir carpeta multimedia",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "Añadir carpeta multimedia",
-        "description": "Agrega una nueva carpeta local a Archive Media.",
+        "description": "Agrega una nueva carpeta local a Zip Image Viewer.",
         "data": {
           "folder_id": "ID de carpeta (opcional)",
           "label": "Etiqueta visible (opcional)",
@@ -81,7 +81,7 @@
           "label": "Nombre legible mostrado en el explorador multimedia.",
           "path": "Ruta absoluta del directorio en este equipo.",
           "cover_depth": "0 desactiva portadas; 1 busca imágenes directas; 2+ explora archivos comprimidos y subcarpetas.",
-          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Archive Media."
+          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Zip Image Viewer."
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "Nombre legible mostrado en el explorador multimedia.",
           "path": "Ruta absoluta del directorio en este equipo.",
           "cover_depth": "0 desactiva portadas; 1 busca imágenes directas; 2+ explora archivos comprimidos y subcarpetas.",
-          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Archive Media."
+          "show_in_root": "Mostrar esta carpeta directamente en el nivel principal de Zip Image Viewer."
         }
       },
       "remove_folder": {
@@ -234,7 +234,7 @@
     },
     "rar_tool_missing": {
       "title": "Herramienta de extracción RAR no encontrada",
-      "description": "Archive Media encontró un archivo `.cbr` o `.rar`, pero no se halló ninguna herramienta compatible (`unrar`, `unar`, `7z` o `7zz`). Instala una de ellas para explorar archivos RAR/CBR."
+      "description": "Zip Image Viewer encontró un archivo `.cbr` o `.rar`, pero no se halló ninguna herramienta compatible (`unrar`, `unar`, `7z` o `7zz`). Instala una de ellas para explorar archivos RAR/CBR."
     }
   },
   "exceptions": {

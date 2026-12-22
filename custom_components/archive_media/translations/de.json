@@ -1,9 +1,9 @@
 {
-  "title": "Archive Media",
+  "title": "Zip Image Viewer",
   "config": {
     "step": {
       "user": {
-        "title": "Archive Media einrichten",
+        "title": "Zip Image Viewer einrichten",
         "description": "Füge deinen ersten lokalen Ordner mit Bildern oder CBZ/ZIP/CBR/RAR/CBT/TAR-Archiven hinzu.",
         "data": {
           "name": "Anzeigename",
@@ -17,7 +17,7 @@
           "folder_id": "Stabile Kennung für media-source-URIs. Leer lassen, um sie aus dem Ordnernamen abzuleiten.",
           "path": "Absoluter Dateisystempfad auf diesem Host.",
           "cover_depth": "0 deaktiviert Cover; 1 prüft nur direkte Bilder; 2+ durchsucht auch Unterarchive und Unterordner.",
-          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Archive Media anzeigen."
+          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Zip Image Viewer anzeigen."
         }
       },
       "missing_rar_tool": {
@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "title": "Archive Media neu konfigurieren",
+        "title": "Zip Image Viewer neu konfigurieren",
         "description": "Aktualisiere Anzeigenamen und Standard-Leseeinstellungen.",
         "data": {
           "name": "Anzeigename",
@@ -49,14 +49,14 @@
       "invalid_folder_id": "Die Ordner-ID darf keine Schrägstriche, Nullbytes oder '.' / '..' enthalten."
     },
     "abort": {
-      "already_configured": "Archive Media ist bereits eingerichtet. Nutze Konfigurieren, um Ordner und Optionen zu verwalten.",
+      "already_configured": "Zip Image Viewer ist bereits eingerichtet. Nutze Konfigurieren, um Ordner und Optionen zu verwalten.",
       "reconfigure_successful": "Neukonfiguration erfolgreich abgeschlossen."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Archive Media konfigurieren",
+        "title": "Zip Image Viewer konfigurieren",
         "description": "Konfigurierte Ordner ({folder_count}):\n{folder_list}\n\nErkanntes RAR/CBR-Tool: `{rar_tool}`\n\nWähle unten eine Aktion:",
         "menu_options": {
           "add_folder": "Medienordner hinzufügen",
@@ -68,7 +68,7 @@
       },
       "add_folder": {
         "title": "Medienordner hinzufügen",
-        "description": "Einen neuen lokalen Ordner in Archive Media einbinden.",
+        "description": "Einen neuen lokalen Ordner in Zip Image Viewer einbinden.",
         "data": {
           "folder_id": "Ordner-ID (optional)",
           "label": "Anzeigelabel (optional)",
@@ -81,7 +81,7 @@
           "label": "Lesbarer Name im Medienbrowser.",
           "path": "Absoluter Dateisystempfad auf diesem Host.",
           "cover_depth": "0 deaktiviert Cover; 1 prüft nur direkte Bilder; 2+ durchsucht auch Unterarchive und Unterordner.",
-          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Archive Media anzeigen."
+          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Zip Image Viewer anzeigen."
         }
       },
       "edit_folder": {
@@ -104,7 +104,7 @@
           "label": "Lesbarer Name im Medienbrowser.",
           "path": "Absoluter Dateisystempfad auf diesem Host.",
           "cover_depth": "0 deaktiviert Cover; 1 prüft nur direkte Bilder; 2+ durchsucht auch Unterarchive und Unterordner.",
-          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Archive Media anzeigen."
+          "show_in_root": "Diesen Ordner direkt auf der obersten Ebene von Zip Image Viewer anzeigen."
         }
       },
       "remove_folder": {
@@ -234,7 +234,7 @@
     },
     "rar_tool_missing": {
       "title": "RAR-Entpacktool nicht gefunden",
-      "description": "Archive Media hat ein `.cbr`- oder `.rar`-Archiv erkannt, aber kein unterstütztes Tool (`unrar`, `unar`, `7z` oder `7zz`) gefunden. Installiere eines dieser Tools, um RAR/CBR-Archive zu öffnen."
+      "description": "Zip Image Viewer hat ein `.cbr`- oder `.rar`-Archiv erkannt, aber kein unterstütztes Tool (`unrar`, `unar`, `7z` oder `7zz`) gefunden. Installiere eines dieser Tools, um RAR/CBR-Archive zu öffnen."
     }
   },
   "exceptions": {
