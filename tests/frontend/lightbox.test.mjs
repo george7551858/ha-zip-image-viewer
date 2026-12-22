@@ -144,8 +144,32 @@ function createSandbox({ imageSizes = {}, initialStorage = {} } = {}) {
     }
   }
 
+  const historyStack = [{ url: "http://homeassistant.local:8123/media-browser" }];
+  let historyBackCalls = 0;
+
   const windowObj = {
-    location: { origin: "http://homeassistant.local:8123" },
+    location: {
+      origin: "http://homeassistant.local:8123",
+      href: "http://homeassistant.local:8123/media-browser",
+    },
+    history: {
+      pushState(stateObj, _title, url) {
+        historyStack.push({ state: stateObj, url });
+      },
+      back() {
+        historyBackCalls += 1;
+        if (historyStack.length > 1) {
+          historyStack.pop();
+        }
+        queueMicrotask(() => {
+          windowObj.dispatchWindowEvent("popstate", {
+            state: historyStack[historyStack.length - 1]?.state || null,
+            preventDefault() {},
+            stopImmediatePropagation() {},
+          });
+        });
+      },
+    },
     innerWidth: 1280,
     innerHeight: 800,
     localStorage: {
@@ -154,7 +178,7 @@ function createSandbox({ imageSizes = {}, initialStorage = {} } = {}) {
     },
     navigator: { language: "en-US" },
     document: {
-      documentElement: { lang: "en" },
+      documentElement: { lang: "en", style: {} },
       body,
       fullscreenElement: null,
       createElement: (tag) => new FakeElement(tag),
@@ -208,7 +232,13 @@ function createSandbox({ imageSizes = {}, initialStorage = {} } = {}) {
     decodeURIComponent,
   });
   vm.runInContext(code, ctx, { filename: LIGHTBOX_PATH });
-  return { windowObj, body, storage };
+  return {
+    windowObj,
+    body,
+    storage,
+    historyStack,
+    getHistoryBackCalls: () => historyBackCalls,
+  };
 }
 
 async function flushAsync() {
@@ -588,6 +618,135 @@ test("enforces lightbox_scope modes (zip_image_viewer, all, disabled) and refres
     }),
     false
   );
+});
+
+test("mobile UX: top/bottom-only HUD toggle, double-tap zoom + touch drag pan, and Back button close with scroll lock", async () => {
+  const { windowObj, body, historyStack } = createSandbox();
+  windowObj.innerWidth = 400;
+  windowObj.innerHeight = 800;
+
+  const panel = {
+    tagName: "HA-PANEL-MEDIA-BROWSER",
+    hass: {
+      language: "zh-Hant",
+      async callWS(msg) {
+        if (msg.type === "zip_image_viewer/get_config") {
+          return { lightbox_scope: "zip_image_viewer", default_reading_direction: "ltr" };
+        }
+        if (msg.type === "media_source/resolve_media") {
+          return { url: `/api/zip_image_viewer/item/lib/${msg.media_content_id.split("/").pop()}` };
+        }
+        return {};
+      },
+    },
+    _currentItem: {
+      media_content_id: "media-source://zip_image_viewer/lib",
+      children: [1, 2, 3].map((n) => ({
+        media_content_id: `media-source://zip_image_viewer/lib/0${n}.png`,
+        title: `0${n}.png`,
+        media_class: "image",
+        media_content_type: "image/png",
+        can_play: true,
+      })),
+    },
+  };
+
+  windowObj.dispatchWindowEvent("show-dialog", {
+    detail: {
+      dialogTag: "hui-dialog-web-browser-play-media",
+      dialogParams: {
+        sourceType: "image/png",
+        title: "01.png",
+        sourceUrl: "/api/zip_image_viewer/item/lib/01.png",
+      },
+    },
+    composedPath: () => [panel],
+    preventDefault() {},
+    stopImmediatePropagation() {},
+  });
+  await flushAsync();
+
+  const host = body.children[0];
+  const sr = host.shadowRoot;
+  const overlay = sr.querySelector("#ziv-overlay");
+  const stage = sr.querySelector("#ziv-stage");
+  const inner = sr.querySelector("#ziv-inner");
+
+  // Background scroll is locked and dummy history entry was pushed
+  assert.equal(windowObj.document.documentElement.style.overflow, "hidden");
+  assert.equal(windowObj.document.body.style.overflow, "hidden");
+  assert.equal(historyStack.length, 2);
+
+  // Hide HUD via top-zone click (y=50 < 22% of 800)
+  stage.dispatch("click", { clientX: 200, clientY: 50 });
+  assert.equal(overlay.classList.contains("hud-hidden"), true);
+
+  // 1a. Horizontal touch swipe turns page WITHOUT showing HUD
+  overlay.dispatch("touchstart", { touches: [{ clientX: 300, clientY: 400 }] });
+  overlay.dispatch("touchend", { changedTouches: [{ clientX: 120, clientY: 405 }] });
+  await flushAsync();
+  assert.equal(sr.querySelector("#ziv-counter").textContent, "2 / 3");
+  assert.equal(overlay.classList.contains("hud-hidden"), true);
+
+  // 1b. Side tap (right edge, middle vertical band) turns page WITHOUT showing HUD
+  await new Promise((r) => setTimeout(r, 460));
+  stage.dispatch("click", { clientX: 360, clientY: 400 });
+  await flushAsync();
+  assert.equal(sr.querySelector("#ziv-counter").textContent, "3 / 3");
+  assert.equal(overlay.classList.contains("hud-hidden"), true);
+
+  // 1c. Center tap does NOT show HUD; bottom-zone tap DOES show HUD
+  stage.dispatch("click", { clientX: 200, clientY: 400 });
+  assert.equal(overlay.classList.contains("hud-hidden"), true);
+  stage.dispatch("click", { clientX: 200, clientY: 750 });
+  assert.equal(overlay.classList.contains("hud-hidden"), false);
+  // Hide HUD again via top-zone tap
+  stage.dispatch("click", { clientX: 200, clientY: 40 });
+  assert.equal(overlay.classList.contains("hud-hidden"), true);
+
+  // 2a. Double-tap zooms to 250% without showing HUD
+  overlay.dispatch("touchstart", { touches: [{ clientX: 220, clientY: 420 }] });
+  overlay.dispatch("touchend", { changedTouches: [{ clientX: 220, clientY: 420 }] });
+  overlay.dispatch("touchstart", { touches: [{ clientX: 222, clientY: 422 }] });
+  overlay.dispatch("touchend", { changedTouches: [{ clientX: 222, clientY: 422 }] });
+  assert.equal(sr.querySelector("#ziv-zoom-label").textContent, "250%");
+  assert.equal(overlay.classList.contains("hud-hidden"), true);
+  const transformBeforePan = inner.style.transform;
+
+  // 2b. Touch drag pans zoomed image and prevents background scroll
+  let movePrevented = false;
+  overlay.dispatch("touchstart", { touches: [{ clientX: 200, clientY: 400 }] });
+  overlay.dispatch("touchmove", {
+    touches: [{ clientX: 120, clientY: 310 }],
+    preventDefault() {
+      movePrevented = true;
+    },
+  });
+  overlay.dispatch("touchend", { changedTouches: [{ clientX: 120, clientY: 310 }] });
+  assert.equal(movePrevented, true);
+  assert.notEqual(inner.style.transform, transformBeforePan);
+
+  // 2c. Second double-tap zooms back to 100%
+  overlay.dispatch("touchstart", { touches: [{ clientX: 200, clientY: 400 }] });
+  overlay.dispatch("touchend", { changedTouches: [{ clientX: 200, clientY: 400 }] });
+  overlay.dispatch("touchstart", { touches: [{ clientX: 200, clientY: 400 }] });
+  overlay.dispatch("touchend", { changedTouches: [{ clientX: 200, clientY: 400 }] });
+  assert.equal(sr.querySelector("#ziv-zoom-label").textContent, "100%");
+  assert.equal(inner.style.transform, "translate3d(0px, 0px, 0) scale(1)");
+
+  // 3. Mobile Back button (popstate) closes lightbox, blocks HA router, and unlocks scroll
+  let stoppedForHA = false;
+  windowObj.dispatchWindowEvent("popstate", {
+    state: null,
+    preventDefault() {},
+    stopImmediatePropagation() {
+      stoppedForHA = true;
+    },
+  });
+  assert.equal(stoppedForHA, true);
+  assert.equal(host.style.display, "none");
+  assert.equal(windowObj.document.documentElement.style.overflow, "");
+  assert.equal(windowObj.document.body.style.overflow, "");
 });
 
 

@@ -446,20 +446,34 @@
     sizeCache: new Map(),
     renderToken: 0,
     lastConfigSync: 0,
+    historyPushed: false,
+    ignoringNextPopState: false,
   };
 
   let hudTimer = null;
   let slideshowTimer = null;
+  let singleTapTimer = null;
   let touchStartX = 0;
   let touchStartY = 0;
   let touchTracking = false;
+  let touchPanning = false;
+  let touchPanOriginX = 0;
+  let touchPanOriginY = 0;
+  let touchMoved = false;
+  let pinchActive = false;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
   let lastTapTime = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
+  let suppressClickUntil = 0;
   let isDragging = false;
   let dragStartX = 0;
   let dragStartY = 0;
   let dragOriginX = 0;
   let dragOriginY = 0;
   let didDragMove = false;
+  let savedScrollStyles = null;
 
   function isImageItem(item) {
     if (!item || !item.can_play) {
@@ -642,6 +656,22 @@
       .catch(() => {});
   }
 
+  function clampPan() {
+    if (state.zoom <= 1.001) {
+      state.panX = 0;
+      state.panY = 0;
+      return;
+    }
+    const vw = window.innerWidth || 1000;
+    const vh = window.innerHeight || 800;
+    const baseW = (els.img1 && els.img1.offsetWidth) || vw * 0.96;
+    const baseH = (els.img1 && els.img1.offsetHeight) || vh * 0.88;
+    const maxPanX = Math.max(vw * 0.25, (baseW * state.zoom - vw) / 2 + 48);
+    const maxPanY = Math.max(vh * 0.25, (baseH * state.zoom - vh) / 2 + 48);
+    state.panX = Math.max(-maxPanX, Math.min(maxPanX, state.panX));
+    state.panY = Math.max(-maxPanY, Math.min(maxPanY, state.panY));
+  }
+
   function applyZoomTransform() {
     if (!els.inner) {
       return;
@@ -661,11 +691,94 @@
   function setZoom(nextZoom) {
     const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
     state.zoom = Math.round(clamped * 100) / 100;
-    if (state.zoom <= 1.001) {
+    clampPan();
+    applyZoomTransform();
+  }
+
+  function toggleDoubleTapZoom(clientX, clientY) {
+    if (state.zoom > 1.05) {
+      resetZoom();
+      return;
+    }
+    const vw = window.innerWidth || 1000;
+    const vh = window.innerHeight || 800;
+    const cx = vw / 2;
+    const cy = vh / 2;
+    const targetZoom = DOUBLE_TAP_ZOOM;
+    state.zoom = targetZoom;
+    if (typeof clientX === "number" && typeof clientY === "number") {
+      state.panX = (cx - clientX) * (targetZoom - 1);
+      state.panY = (cy - clientY) * (targetZoom - 1);
+    } else {
       state.panX = 0;
       state.panY = 0;
     }
+    clampPan();
     applyZoomTransform();
+  }
+
+  function lockBackgroundScroll() {
+    if (savedScrollStyles) {
+      return;
+    }
+    const docEl = document && document.documentElement;
+    const bodyEl = document && document.body;
+    savedScrollStyles = {
+      docOverflow: docEl && docEl.style ? docEl.style.overflow || "" : "",
+      docOverscroll: docEl && docEl.style ? docEl.style.overscrollBehavior || "" : "",
+      bodyOverflow: bodyEl && bodyEl.style ? bodyEl.style.overflow || "" : "",
+      bodyOverscroll: bodyEl && bodyEl.style ? bodyEl.style.overscrollBehavior || "" : "",
+    };
+    if (docEl && docEl.style) {
+      docEl.style.overflow = "hidden";
+      docEl.style.overscrollBehavior = "none";
+    }
+    if (bodyEl && bodyEl.style) {
+      bodyEl.style.overflow = "hidden";
+      bodyEl.style.overscrollBehavior = "none";
+    }
+  }
+
+  function unlockBackgroundScroll() {
+    if (!savedScrollStyles) {
+      return;
+    }
+    const docEl = document && document.documentElement;
+    const bodyEl = document && document.body;
+    if (docEl && docEl.style) {
+      docEl.style.overflow = savedScrollStyles.docOverflow;
+      docEl.style.overscrollBehavior = savedScrollStyles.docOverscroll;
+    }
+    if (bodyEl && bodyEl.style) {
+      bodyEl.style.overflow = savedScrollStyles.bodyOverflow;
+      bodyEl.style.overscrollBehavior = savedScrollStyles.bodyOverscroll;
+    }
+    savedScrollStyles = null;
+  }
+
+  function handlePopState(ev) {
+    if (state.ignoringNextPopState) {
+      state.ignoringNextPopState = false;
+      if (typeof ev.stopImmediatePropagation === "function") {
+        ev.stopImmediatePropagation();
+      }
+      if (typeof ev.preventDefault === "function") {
+        ev.preventDefault();
+      }
+      window.removeEventListener("popstate", handlePopState, true);
+      return;
+    }
+    if (!state.open) {
+      return;
+    }
+    if (typeof ev.stopImmediatePropagation === "function") {
+      ev.stopImmediatePropagation();
+    }
+    if (typeof ev.preventDefault === "function") {
+      ev.preventDefault();
+    }
+    state.historyPushed = false;
+    closeLightbox({ fromPopState: true });
   }
 
   function applyFitClass() {
@@ -1039,7 +1152,7 @@
     }
   }
 
-  function closeLightbox() {
+  function closeLightbox({ fromPopState = false } = {}) {
     if (!state.open) {
       return;
     }
@@ -1049,6 +1162,10 @@
     if (hudTimer) {
       clearTimeout(hudTimer);
       hudTimer = null;
+    }
+    if (singleTapTimer) {
+      clearTimeout(singleTapTimer);
+      singleTapTimer = null;
     }
     state.helpOpen = false;
     state.jumpOpen = false;
@@ -1070,9 +1187,30 @@
     if (els.img2) {
       els.img2.removeAttribute("src");
     }
+    unlockBackgroundScroll();
     window.removeEventListener("keydown", handleKeyDown, true);
     window.removeEventListener("mousemove", handleMouseMove, true);
     window.removeEventListener("mouseup", handleMouseUp, true);
+
+    if (
+      !fromPopState &&
+      state.historyPushed &&
+      window.history &&
+      typeof window.history.back === "function"
+    ) {
+      state.historyPushed = false;
+      state.ignoringNextPopState = true;
+      setTimeout(() => {
+        if (state.ignoringNextPopState) {
+          state.ignoringNextPopState = false;
+          window.removeEventListener("popstate", handlePopState, true);
+        }
+      }, 500);
+      window.history.back();
+    } else {
+      state.historyPushed = false;
+      window.removeEventListener("popstate", handlePopState, true);
+    }
   }
 
   function handleMouseMove(ev) {
@@ -1087,10 +1225,9 @@
       }
       state.panX = dragOriginX + dx;
       state.panY = dragOriginY + dy;
+      clampPan();
       applyZoomTransform();
-      return;
     }
-    bumpHud();
   }
 
   function handleMouseUp() {
@@ -1130,27 +1267,22 @@
       ev.preventDefault();
       ev.stopPropagation();
       stepByVisualSide("left");
-      bumpHud();
     } else if (key === "ArrowRight") {
       ev.preventDefault();
       ev.stopPropagation();
       stepByVisualSide("right");
-      bumpHud();
     } else if (key === " ") {
       ev.preventDefault();
       ev.stopPropagation();
       stepLogical(1);
-      bumpHud();
     } else if (key === "Home") {
       ev.preventDefault();
       ev.stopPropagation();
       goTo(0);
-      bumpHud();
     } else if (key === "End") {
       ev.preventDefault();
       ev.stopPropagation();
       goTo(state.items.length - 1);
-      bumpHud();
     } else if (key === "r" || key === "R") {
       ev.preventDefault();
       ev.stopPropagation();
@@ -1237,6 +1369,7 @@
           -webkit-user-select: none;
           font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
           overflow: hidden;
+          overscroll-behavior: contain;
         }
         .ziv-chrome {
           transition: opacity 0.22s ease, transform 0.22s ease;
@@ -1345,17 +1478,22 @@
           align-items: center;
           justify-content: center;
           overflow: hidden;
-          touch-action: pan-y pinch-zoom;
+          touch-action: none;
+          overscroll-behavior: none;
           cursor: default;
         }
-        #ziv-stage.zoomed { cursor: grab; touch-action: none; }
-        #ziv-stage.dragging { cursor: grabbing; }
-
         #ziv-overlay.fit-fit_width #ziv-stage,
         #ziv-overlay.fit-original #ziv-stage {
           overflow: auto;
           align-items: flex-start;
+          touch-action: pan-y;
         }
+        #ziv-overlay #ziv-stage.zoomed {
+          cursor: grab;
+          touch-action: none;
+          overflow: hidden;
+        }
+        #ziv-stage.dragging { cursor: grabbing; }
 
         #ziv-inner {
           display: flex;
@@ -1854,7 +1992,77 @@
       bumpHud();
     });
 
-    // Pan dragging when zoomed > 1x
+    function isChromeEvent(ev) {
+      const path = typeof ev.composedPath === "function" ? ev.composedPath() : [ev.target];
+      for (const node of path) {
+        if (!node) continue;
+        const id = node.id || "";
+        if (
+          id === "ziv-topbar" ||
+          id === "ziv-bottombar" ||
+          id === "ziv-prev" ||
+          id === "ziv-next" ||
+          id === "ziv-jump-popover" ||
+          id === "ziv-help-popover"
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function isScrollableStageMode() {
+      return (
+        (state.fitMode === "fit_width" || state.fitMode === "original") &&
+        state.zoom <= 1.001
+      );
+    }
+
+    function handleStageTap(clientX, clientY) {
+      if (state.helpOpen) {
+        toggleHelp(false);
+        return;
+      }
+      if (state.jumpOpen) {
+        toggleJump(false);
+        return;
+      }
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+
+      // Only top or bottom screen zones toggle toolbar visibility
+      if (clientY < h * 0.22 || clientY > h * 0.78) {
+        if (state.hudVisible) {
+          setHudVisible(false);
+          if (hudTimer) {
+            clearTimeout(hudTimer);
+            hudTimer = null;
+          }
+        } else {
+          bumpHud();
+        }
+        return;
+      }
+
+      if (state.zoom > 1.05) {
+        return;
+      }
+
+      // Left / right zones turn pages silently without popping up the toolbar
+      if (clientX < w * 0.28) {
+        stepByVisualSide("left");
+      } else if (clientX > w * 0.72) {
+        stepByVisualSide("right");
+      } else if (state.hudVisible) {
+        setHudVisible(false);
+        if (hudTimer) {
+          clearTimeout(hudTimer);
+          hudTimer = null;
+        }
+      }
+    }
+
+    // Pan dragging when zoomed > 1x (desktop mouse)
     els.stage.addEventListener("mousedown", (ev) => {
       if (ev.button !== 0 || state.zoom <= 1.001) {
         return;
@@ -1869,54 +2077,25 @@
       ev.preventDefault();
     });
 
-    // Double-click toggle zoom (1x <-> 2.5x)
+    // Double-click toggle zoom (1x <-> 2.5x) on desktop mouse
     els.stage.addEventListener("dblclick", (ev) => {
-      ev.stopPropagation();
-      if (state.zoom > 1.05) {
-        resetZoom();
-      } else {
-        setZoom(DOUBLE_TAP_ZOOM);
+      if (Date.now() < suppressClickUntil) {
+        return;
       }
-      bumpHud();
+      ev.stopPropagation();
+      toggleDoubleTapZoom(ev.clientX, ev.clientY);
     });
 
-    // Single click zones: left/right turn pages, center toggles HUD, backdrop closes
+    // Single click zones on desktop mouse
     els.stage.addEventListener("click", (ev) => {
+      if (Date.now() < suppressClickUntil) {
+        return;
+      }
       if (didDragMove) {
         didDragMove = false;
         return;
       }
-      if (state.helpOpen) {
-        toggleHelp(false);
-        return;
-      }
-      if (state.jumpOpen) {
-        toggleJump(false);
-        return;
-      }
-      if (state.zoom > 1.05) {
-        bumpHud();
-        return;
-      }
-      const w = window.innerWidth;
-      const x = ev.clientX;
-      if (x < w * 0.22) {
-        stepByVisualSide("left");
-        bumpHud();
-      } else if (x > w * 0.78) {
-        stepByVisualSide("right");
-        bumpHud();
-      } else {
-        if (state.hudVisible) {
-          setHudVisible(false);
-          if (hudTimer) {
-            clearTimeout(hudTimer);
-            hudTimer = null;
-          }
-        } else {
-          bumpHud();
-        }
-      }
+      handleStageTap(ev.clientX, ev.clientY);
     });
 
     // Mouse wheel zoom (Ctrl/Meta + wheel always zooms; plain wheel zooms when not scrolling)
@@ -1936,61 +2115,188 @@
         ev.preventDefault();
         const factor = ev.deltaY < 0 ? 0.22 : -0.22;
         setZoom(state.zoom + factor);
-        bumpHud();
       },
       { passive: false }
     );
 
-    // Touch swipe + double-tap zoom
+    // Touch gestures: swipe page turn (no HUD popup), double-tap zoom (1x <-> 2.5x),
+    // single-finger drag-to-pan when zoomed, 2-finger pinch zoom, and top/bottom HUD tap
     els.overlay.addEventListener(
       "touchstart",
       (ev) => {
-        if (ev.touches.length !== 1) {
-          touchTracking = false;
+        if (isChromeEvent(ev)) {
           return;
         }
+        if (ev.touches.length === 2) {
+          if (singleTapTimer) {
+            clearTimeout(singleTapTimer);
+            singleTapTimer = null;
+          }
+          pinchActive = true;
+          touchTracking = false;
+          touchPanning = false;
+          pinchStartDist = Math.hypot(
+            ev.touches[1].clientX - ev.touches[0].clientX,
+            ev.touches[1].clientY - ev.touches[0].clientY
+          );
+          pinchStartZoom = state.zoom;
+          return;
+        }
+        if (ev.touches.length !== 1) {
+          touchTracking = false;
+          touchPanning = false;
+          return;
+        }
+        pinchActive = false;
         touchTracking = true;
+        touchMoved = false;
         touchStartX = ev.touches[0].clientX;
         touchStartY = ev.touches[0].clientY;
+        if (state.zoom > 1.001) {
+          touchPanning = true;
+          touchPanOriginX = state.panX;
+          touchPanOriginY = state.panY;
+        } else {
+          touchPanning = false;
+        }
       },
       { passive: true }
     );
 
     els.overlay.addEventListener(
+      "touchmove",
+      (ev) => {
+        if (isChromeEvent(ev)) {
+          return;
+        }
+        if (pinchActive && ev.touches.length === 2) {
+          ev.preventDefault();
+          const dist = Math.hypot(
+            ev.touches[1].clientX - ev.touches[0].clientX,
+            ev.touches[1].clientY - ev.touches[0].clientY
+          );
+          if (pinchStartDist > 0) {
+            setZoom(pinchStartZoom * (dist / pinchStartDist));
+          }
+          return;
+        }
+        if (touchPanning && ev.touches.length === 1 && state.zoom > 1.001) {
+          ev.preventDefault();
+          const dx = ev.touches[0].clientX - touchStartX;
+          const dy = ev.touches[0].clientY - touchStartY;
+          if (Math.hypot(dx, dy) > 5) {
+            touchMoved = true;
+          }
+          state.panX = touchPanOriginX + dx;
+          state.panY = touchPanOriginY + dy;
+          clampPan();
+          applyZoomTransform();
+          return;
+        }
+        if (touchTracking && ev.touches.length === 1) {
+          const dx = ev.touches[0].clientX - touchStartX;
+          const dy = ev.touches[0].clientY - touchStartY;
+          if (Math.hypot(dx, dy) > 10) {
+            touchMoved = true;
+          }
+          if (!isScrollableStageMode()) {
+            ev.preventDefault();
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    els.overlay.addEventListener(
       "touchend",
       (ev) => {
+        if (isChromeEvent(ev)) {
+          return;
+        }
+        if (pinchActive) {
+          if (ev.touches && ev.touches.length < 2) {
+            pinchActive = false;
+            suppressClickUntil = Date.now() + 450;
+          }
+          return;
+        }
         if (!touchTracking || ev.changedTouches.length !== 1) {
           touchTracking = false;
+          touchPanning = false;
           return;
         }
         touchTracking = false;
-        const dx = ev.changedTouches[0].clientX - touchStartX;
-        const dy = ev.changedTouches[0].clientY - touchStartY;
+        const wasPanning = touchPanning;
+        touchPanning = false;
+        suppressClickUntil = Date.now() + 450;
 
-        if (state.zoom <= 1.05 && Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        const endX = ev.changedTouches[0].clientX;
+        const endY = ev.changedTouches[0].clientY;
+        const dx = endX - touchStartX;
+        const dy = endY - touchStartY;
+
+        // If user was dragging a zoomed image, end pan cleanly
+        if (wasPanning && touchMoved) {
+          return;
+        }
+
+        // Horizontal swipe turns page silently (no HUD popup)
+        if (
+          state.zoom <= 1.05 &&
+          Math.abs(dx) >= SWIPE_THRESHOLD_PX &&
+          Math.abs(dx) > Math.abs(dy) * 1.25
+        ) {
+          if (singleTapTimer) {
+            clearTimeout(singleTapTimer);
+            singleTapTimer = null;
+          }
+          lastTapTime = 0;
           if (dx < 0) {
             stepByVisualSide("right");
           } else {
             stepByVisualSide("left");
           }
-          bumpHud();
           return;
         }
 
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        // Single vs double tap detection
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && !touchMoved) {
           const now = Date.now();
-          if (now - lastTapTime < 280) {
-            lastTapTime = 0;
-            if (state.zoom > 1.05) {
-              resetZoom();
-            } else {
-              setZoom(DOUBLE_TAP_ZOOM);
+          if (
+            now - lastTapTime < 300 &&
+            Math.hypot(endX - lastTapX, endY - lastTapY) < 40
+          ) {
+            if (singleTapTimer) {
+              clearTimeout(singleTapTimer);
+              singleTapTimer = null;
             }
-            bumpHud();
+            lastTapTime = 0;
+            toggleDoubleTapZoom(endX, endY);
           } else {
             lastTapTime = now;
+            lastTapX = endX;
+            lastTapY = endY;
+            if (singleTapTimer) {
+              clearTimeout(singleTapTimer);
+            }
+            singleTapTimer = setTimeout(() => {
+              singleTapTimer = null;
+              if (state.open) {
+                handleStageTap(endX, endY);
+              }
+            }, 240);
           }
         }
+      },
+      { passive: true }
+    );
+
+    els.overlay.addEventListener(
+      "touchcancel",
+      () => {
+        touchTracking = false;
+        touchPanning = false;
+        pinchActive = false;
       },
       { passive: true }
     );
@@ -2014,10 +2320,23 @@
 
     applyLocalizedUI();
     applyFitClass();
+    lockBackgroundScroll();
     hostEl.style.display = "block";
     window.addEventListener("keydown", handleKeyDown, true);
     window.addEventListener("mousemove", handleMouseMove, true);
     window.addEventListener("mouseup", handleMouseUp, true);
+
+    if (
+      !state.historyPushed &&
+      window.history &&
+      typeof window.history.pushState === "function"
+    ) {
+      const currentHref =
+        window.location && window.location.href ? window.location.href : "";
+      window.history.pushState({ __zivLightbox: true }, "", currentHref);
+      state.historyPushed = true;
+      window.addEventListener("popstate", handlePopState, true);
+    }
 
     syncBackendConfig(hass);
     bumpHud();

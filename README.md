@@ -1,6 +1,6 @@
 # Zip Image Viewer
 
-[![version](https://img.shields.io/badge/version-1.0.0-blue)](custom_components/zip_image_viewer/manifest.json)
+[![version](https://img.shields.io/badge/version-1.0.1-blue)](custom_components/zip_image_viewer/manifest.json)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.8%2B-41BDF5)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
