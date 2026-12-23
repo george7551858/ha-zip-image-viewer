@@ -63,9 +63,9 @@ export function createUIController({
     if (!els.prevBtn || !els.nextBtn) {
       return;
     }
-    const hasMultiple = state.items.length > 1;
-    els.prevBtn.style.display = hasMultiple ? "flex" : "none";
-    els.nextBtn.style.display = hasMultiple ? "flex" : "none";
+    const showNav = state.items.length > 1 && state.viewMode !== "scroll";
+    els.prevBtn.style.display = showNav ? "flex" : "none";
+    els.nextBtn.style.display = showNav ? "flex" : "none";
 
     const atStart = state.index <= 0;
     const atEnd = state.index + state.displayedCount >= state.items.length;
@@ -132,9 +132,19 @@ export function createUIController({
     if (!els.spreadBtn) {
       return;
     }
-    els.spreadBtn.textContent = state.spread ? t("twoPage") : t("onePage");
+    const labelKey =
+      state.viewMode === "spread"
+        ? "twoPage"
+        : state.viewMode === "scroll"
+          ? "scrollMode"
+          : "onePage";
+    els.spreadBtn.textContent = t(labelKey);
     els.spreadBtn.title = t("spreadTitle");
-    els.spreadBtn.classList.toggle("active", state.spread);
+    els.spreadBtn.classList.toggle("active", state.viewMode !== "single");
+    if (els.overlay) {
+      els.overlay.classList.toggle("mode-scroll", state.viewMode === "scroll");
+    }
+    updateNavButtons();
   }
 
   function updateSlideshowUI() {
@@ -284,18 +294,31 @@ export function createUIController({
     }
   }
 
-  function downloadCurrentImage() {
-    if (!state.currentUrl) {
-      return;
-    }
-    const item = state.items[state.index];
+  function triggerDownload(url, filename) {
     const link = document.createElement("a");
-    link.href = state.currentUrl;
-    link.download = (item && item.title) || "image";
+    link.href = url;
+    link.download = filename || "image";
     link.rel = "noopener";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  }
+
+  function downloadCurrentImage() {
+    if (!state.currentUrl) {
+      return;
+    }
+    const item1 = state.items[state.index];
+    triggerDownload(state.currentUrl, item1 && item1.title);
+
+    if (state.displayedCount > 1 && state.currentUrl2) {
+      const url2 = state.currentUrl2;
+      const item2 = state.items[state.index + 1];
+      const name2 = (item2 && item2.title) || "image-2";
+      setTimeout(() => {
+        triggerDownload(url2, name2);
+      }, 150);
+    }
   }
 
   return {

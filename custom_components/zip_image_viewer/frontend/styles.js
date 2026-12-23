@@ -111,6 +111,12 @@ export const LIGHTBOX_STYLES = `
     padding: 0;
     font-size: 14px;
   }
+  .ziv-btn-svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    pointer-events: none;
+  }
   .ziv-btn.close-btn {
     background: rgba(239, 68, 68, 0.22);
     border-color: rgba(248, 113, 113, 0.35);
@@ -134,6 +140,94 @@ export const LIGHTBOX_STYLES = `
     overflow: auto;
     align-items: flex-start;
     touch-action: pan-y;
+  }
+  #ziv-overlay.mode-scroll #ziv-stage {
+    overflow-y: auto;
+    overflow-x: auto;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    touch-action: pan-y pinch-zoom;
+    -webkit-overflow-scrolling: touch;
+  }
+  #ziv-overlay.mode-scroll #ziv-inner {
+    display: none;
+  }
+  #ziv-overlay.mode-scroll .ziv-nav {
+    display: none !important;
+  }
+  #ziv-scroll-list {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 58px 0 66px;
+    gap: 6px;
+  }
+  #ziv-overlay.mode-scroll #ziv-scroll-list {
+    display: flex;
+  }
+  .ziv-scroll-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 55vh;
+  }
+  .ziv-scroll-item.loaded {
+    min-height: 0;
+  }
+  .ziv-scroll-placeholder {
+    position: absolute;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(248, 250, 252, 0.55);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .ziv-scroll-item.loaded .ziv-scroll-placeholder {
+    display: none;
+  }
+  .ziv-scroll-item.error .ziv-scroll-placeholder {
+    background: rgba(127, 29, 29, 0.75);
+    color: #fef2f2;
+  }
+  .ziv-scroll-img {
+    display: block;
+    pointer-events: auto;
+    -webkit-user-drag: none;
+    border-radius: 2px;
+  }
+  #ziv-overlay.mode-scroll.fit-contain .ziv-scroll-img {
+    max-width: 96vw;
+    width: auto;
+    height: auto;
+  }
+  #ziv-overlay.mode-scroll.fit-fit_width .ziv-scroll-img {
+    width: 96vw;
+    max-width: 96vw;
+    height: auto;
+  }
+  #ziv-overlay.mode-scroll.fit-fit_height .ziv-scroll-img {
+    max-height: calc(100vh - 88px);
+    max-width: 96vw;
+    width: auto;
+    height: auto;
+  }
+  #ziv-overlay.mode-scroll.fit-original .ziv-scroll-img {
+    max-width: none;
+    max-height: none;
+    width: auto;
+    height: auto;
+  }
+  #ziv-overlay.mode-scroll.scroll-zoomed .ziv-scroll-img {
+    width: calc(96vw * var(--ziv-scroll-zoom, 1));
+    max-width: none;
+    max-height: none;
+    height: auto;
   }
   #ziv-overlay #ziv-stage.zoomed {
     cursor: grab;

@@ -87,6 +87,17 @@ class FakeElement {
   setAttribute(k, v) {
     this.attributes.set(k, String(v));
   }
+  getAttribute(k) {
+    return this.attributes.has(k) ? this.attributes.get(k) : null;
+  }
+  scrollTo(opts) {
+    if (opts && typeof opts.top === "number") this.scrollTop = opts.top;
+  }
+  scrollBy(opts) {
+    if (opts && typeof opts.top === "number") {
+      this.scrollTop = (this.scrollTop || 0) + opts.top;
+    }
+  }
   removeAttribute(k) {
     this.attributes.delete(k);
     if (k === "src") this.src = "";
@@ -781,5 +792,109 @@ test("mobile UX: top/bottom-only HUD toggle, double-tap zoom + touch drag pan, a
   assert.equal(windowObj.document.documentElement.style.overflow, "");
   assert.equal(windowObj.document.body.style.overflow, "");
 });
+
+test("cycles 1P / 2P / vertical scroll mode, uses SVG download icon, and downloads both pages in 2P spread", async () => {
+  const { windowObj, body, storage } = createSandbox({
+    imageSizes: {
+      "/api/zip_image_viewer/item/book/01.jpg": { width: 800, height: 1200 },
+      "/api/zip_image_viewer/item/book/02.jpg": { width: 800, height: 1200 },
+      "/api/zip_image_viewer/item/book/03.jpg": { width: 800, height: 1200 },
+    },
+  });
+
+  const downloads = [];
+  const origCreateElement = windowObj.document.createElement;
+  windowObj.document.createElement = (tag) => {
+    const el = origCreateElement(tag);
+    if (tag === "a") {
+      el.click = () => {
+        downloads.push({ href: el.href, download: el.download });
+      };
+    }
+    return el;
+  };
+
+  const panel = {
+    tagName: "HA-PANEL-MEDIA-BROWSER",
+    hass: {
+      locale: { language: "zh-Hant" },
+      async callWS(msg) {
+        if (msg.type === "zip_image_viewer/get_config") {
+          return { lightbox_scope: "zip_image_viewer", preload_pages: 2 };
+        }
+        if (msg.type === "media_source/resolve_media") {
+          const name = msg.media_content_id.split("/").pop();
+          return { url: `/api/zip_image_viewer/item/book/${name}` };
+        }
+        return {};
+      },
+    },
+    _currentItem: {
+      media_content_id: "media-source://zip_image_viewer/book",
+      children: [
+        { media_content_id: "media-source://zip_image_viewer/book/01.jpg", title: "01.jpg", media_class: "image", can_play: true },
+        { media_content_id: "media-source://zip_image_viewer/book/02.jpg", title: "02.jpg", media_class: "image", can_play: true },
+        { media_content_id: "media-source://zip_image_viewer/book/03.jpg", title: "03.jpg", media_class: "image", can_play: true },
+      ],
+    },
+  };
+
+  windowObj.dispatchWindowEvent("show-dialog", {
+    detail: {
+      dialogTag: "hui-dialog-web-browser-play-media",
+      dialogParams: {
+        sourceType: "image/jpeg",
+        sourceUrl: "/api/zip_image_viewer/item/book/01.jpg",
+        title: "01.jpg",
+      },
+    },
+    composedPath: () => [panel],
+    preventDefault() {},
+    stopImmediatePropagation() {},
+  });
+  await flushAsync();
+
+  const host = body.children[0];
+  const sr = host.shadowRoot;
+  const overlay = sr.querySelector("#ziv-overlay");
+  const spreadBtn = sr.querySelector("#ziv-spread");
+  const downloadBtn = sr.querySelector("#ziv-download");
+  const scrollList = sr.querySelector("#ziv-scroll-list");
+
+  // SVG download icon replaces ambiguous ⬇ arrow
+  assert.equal(sr.innerHTML.includes('class="ziv-btn-svg"'), true);
+  assert.equal(sr.innerHTML.includes(">⬇<"), false);
+
+  // 1P -> 2P spread: clicking download triggers both pages
+  assert.equal(spreadBtn.textContent, "單頁");
+  spreadBtn.click();
+  await flushAsync();
+  assert.equal(spreadBtn.textContent, "雙頁");
+  assert.equal(storage.get("zip_image_viewer_lightbox_spread"), "spread");
+  assert.equal(sr.querySelector("#ziv-counter").textContent, "1–2 / 3");
+
+  downloadBtn.click();
+  await new Promise((r) => setTimeout(r, 220));
+  assert.equal(downloads.length, 2);
+  assert.equal(downloads[0].download, "01.jpg");
+  assert.equal(downloads[1].download, "02.jpg");
+
+  // 2P -> Vertical scroll mode
+  spreadBtn.click();
+  await flushAsync();
+  assert.equal(spreadBtn.textContent, "捲動");
+  assert.equal(storage.get("zip_image_viewer_lightbox_spread"), "scroll");
+  assert.equal(overlay.classList.contains("mode-scroll"), true);
+  assert.equal(sr.querySelector("#ziv-prev").style.display, "none");
+  assert.equal(scrollList.children.length, 3);
+
+  // Vertical scroll -> 1P single mode
+  spreadBtn.click();
+  await flushAsync();
+  assert.equal(spreadBtn.textContent, "單頁");
+  assert.equal(overlay.classList.contains("mode-scroll"), false);
+  assert.equal(storage.get("zip_image_viewer_lightbox_spread"), "single");
+});
+
 
 

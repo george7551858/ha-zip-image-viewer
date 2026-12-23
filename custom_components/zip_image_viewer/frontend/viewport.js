@@ -5,6 +5,9 @@
 import { DOUBLE_TAP_ZOOM, MAX_ZOOM, MIN_ZOOM } from "./constants.js";
 
 export function isScrollableStageMode(state) {
+  if (state.viewMode === "scroll") {
+    return true;
+  }
   return (
     (state.fitMode === "fit_width" || state.fitMode === "original") &&
     state.zoom <= 1.001
@@ -31,8 +34,24 @@ export function applyZoomTransform(state, els) {
   if (!els || !els.inner) {
     return;
   }
-  els.inner.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
-  els.stage.classList.toggle("zoomed", state.zoom > 1.001);
+  const isScrollMode = state.viewMode === "scroll";
+  const isZoomed = state.zoom > 1.001;
+  if (isScrollMode) {
+    els.inner.style.transform = "";
+    els.stage.classList.remove("zoomed");
+    if (els.overlay) {
+      els.overlay.classList.toggle("scroll-zoomed", isZoomed);
+      if (els.overlay.style && typeof els.overlay.style.setProperty === "function") {
+        els.overlay.style.setProperty("--ziv-scroll-zoom", String(state.zoom));
+      }
+    }
+  } else {
+    if (els.overlay) {
+      els.overlay.classList.remove("scroll-zoomed");
+    }
+    els.inner.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
+    els.stage.classList.toggle("zoomed", isZoomed);
+  }
   els.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
 }
 

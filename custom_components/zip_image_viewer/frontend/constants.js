@@ -11,6 +11,7 @@ export const STORAGE_KEYS = {
 
 export const VALID_SCOPES = ["zip_image_viewer", "all", "disabled"];
 export const FIT_MODES = ["contain", "fit_width", "fit_height", "original"];
+export const VIEW_MODES = ["single", "spread", "scroll"];
 
 export const CONFIG_SYNC_TTL_MS = 5000;
 export const HUD_HIDE_DELAY_MS = 2500;

@@ -43,6 +43,14 @@ const BRAND_ICON_SVG = `
   </svg>
 `;
 
+const DOWNLOAD_ICON_SVG = `
+  <svg class="ziv-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3v12"/>
+    <path d="m7 10 5 5 5-5"/>
+    <path d="M4 19h16"/>
+  </svg>
+`;
+
 export function buildLightboxMarkup() {
   return `
     <style>${LIGHTBOX_STYLES}</style>
@@ -58,7 +66,7 @@ export function buildLightboxMarkup() {
           <button id="ziv-spread" class="ziv-btn" type="button"></button>
           <button id="ziv-fit" class="ziv-btn" type="button"></button>
           <button id="ziv-play" class="ziv-btn" type="button"></button>
-          <button id="ziv-download" class="ziv-btn icon-btn" type="button">⬇</button>
+          <button id="ziv-download" class="ziv-btn icon-btn" type="button">${DOWNLOAD_ICON_SVG}</button>
           <button id="ziv-fullscreen" class="ziv-btn icon-btn" type="button">⛶</button>
           <button id="ziv-help" class="ziv-btn icon-btn" type="button">?</button>
           <button id="ziv-close" class="ziv-btn icon-btn close-btn" type="button">✕</button>
@@ -70,6 +78,7 @@ export function buildLightboxMarkup() {
           <img id="ziv-img1" class="ziv-img" draggable="false" />
           <img id="ziv-img2" class="ziv-img" draggable="false" />
         </div>
+        <div id="ziv-scroll-list"></div>
       </div>
 
       <div id="ziv-spinner"></div>
@@ -130,6 +139,7 @@ export function createHostOverlay() {
     closeBtn: q("#ziv-close"),
     stage: q("#ziv-stage"),
     inner: q("#ziv-inner"),
+    scrollList: q("#ziv-scroll-list"),
     img1: q("#ziv-img1"),
     img2: q("#ziv-img2"),
     spinner: q("#ziv-spinner"),

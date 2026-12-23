@@ -4,7 +4,7 @@
  * lifecycle management, and Home Assistant media browser dialog interception.
  */
 
-import { FIT_MODES, STORAGE_KEYS, VALID_SCOPES } from "./constants.js";
+import { FIT_MODES, STORAGE_KEYS, VALID_SCOPES, VIEW_MODES } from "./constants.js";
 import { createInputController } from "./gestures.js";
 import {
   bootstrapBackendConfig,
@@ -20,6 +20,7 @@ import {
   syncBackendConfig,
   writeStorage,
 } from "./media.js";
+import { createScrollController } from "./scroll.js";
 import { createHostOverlay } from "./template.js";
 import { createUIController } from "./ui.js";
 import {
@@ -36,6 +37,12 @@ function installLightbox() {
 
   const savedFit = readStorage(STORAGE_KEYS.fit);
   const savedScope = readStorage(STORAGE_KEYS.scope);
+  const savedSpread = readStorage(STORAGE_KEYS.spread);
+  const initialViewMode = VIEW_MODES.includes(savedSpread)
+    ? savedSpread
+    : savedSpread === "true"
+      ? "spread"
+      : "single";
 
   const state = {
     open: false,
@@ -44,8 +51,9 @@ function installLightbox() {
     index: 0,
     displayedCount: 1,
     currentUrl: null,
+    currentUrl2: null,
     rtl: readStorage(STORAGE_KEYS.rtl) === "true",
-    spread: readStorage(STORAGE_KEYS.spread) === "true",
+    viewMode: initialViewMode,
     fitMode: FIT_MODES.includes(savedFit) ? savedFit : "contain",
     lightboxScope: VALID_SCOPES.includes(savedScope)
       ? savedScope
@@ -78,6 +86,12 @@ function installLightbox() {
     getEls: () => els,
     getHostEl: () => hostEl,
     onSlideshowTick: () => {
+      if (state.viewMode === "scroll") {
+        const nextIdx =
+          state.index + 1 >= state.items.length ? 0 : state.index + 1;
+        scrollCtrl.scrollToIndex(nextIdx, { smooth: true });
+        return;
+      }
       const nextIdx = state.index + state.displayedCount;
       if (nextIdx >= state.items.length) {
         state.pageHistory = [];
@@ -87,6 +101,12 @@ function installLightbox() {
         goTo(nextIdx);
       }
     },
+  });
+
+  const scrollCtrl = createScrollController({
+    state,
+    getEls: () => els,
+    ui,
   });
 
   function syncConfig(hass, force = false) {
@@ -108,6 +128,17 @@ function installLightbox() {
   }
 
   function stepLogical(delta) {
+    if (state.viewMode === "scroll") {
+      const target = Math.max(
+        0,
+        Math.min(state.items.length - 1, state.index + (delta > 0 ? 1 : -1))
+      );
+      if (target !== state.index) {
+        scrollCtrl.scrollToIndex(target, { smooth: true });
+      }
+      return;
+    }
+    const isSpread = state.viewMode === "spread";
     if (delta > 0) {
       const target = state.index + state.displayedCount;
       if (target < state.items.length) {
@@ -130,10 +161,10 @@ function installLightbox() {
         return;
       }
 
-      const backStep = state.spread && state.index >= 2 ? 2 : 1;
+      const backStep = isSpread && state.index >= 2 ? 2 : 1;
       let target = Math.max(0, state.index - backStep);
       // Avoid stranding a landscape page paired with the one we stepped back from
-      if (state.spread && backStep === 2) {
+      if (isSpread && backStep === 2) {
         const cachedMeta =
           state.items[target] &&
           state.sizeCache.get(state.items[target].__resolvedUrl);
@@ -155,6 +186,10 @@ function installLightbox() {
 
   async function goTo(newIndex, options = {}) {
     if (!state.open || newIndex < 0 || newIndex >= state.items.length) {
+      return;
+    }
+    if (state.viewMode === "scroll") {
+      scrollCtrl.scrollToIndex(newIndex);
       return;
     }
     const maxCount =
@@ -191,7 +226,7 @@ function installLightbox() {
 
       let meta2 = null;
       if (
-        state.spread &&
+        state.viewMode === "spread" &&
         maxCount >= 2 &&
         newIndex + 1 < state.items.length &&
         !isLandscape(meta1)
@@ -221,11 +256,13 @@ function installLightbox() {
       els.img1.style.display = "block";
 
       if (meta2) {
+        state.currentUrl2 = meta2.url;
         els.img2.src = meta2.url;
         els.img2.alt = state.items[newIndex + 1].title || "";
         els.img2.style.display = "block";
         state.displayedCount = 2;
       } else {
+        state.currentUrl2 = null;
         els.img2.removeAttribute("src");
         els.img2.style.display = "none";
         state.displayedCount = 1;
@@ -266,12 +303,22 @@ function installLightbox() {
       ui.bumpHud();
     },
     toggleSpreadMode() {
-      state.spread = !state.spread;
-      writeStorage(STORAGE_KEYS.spread, state.spread);
+      const idx = VIEW_MODES.indexOf(state.viewMode);
+      state.viewMode = VIEW_MODES[(idx + 1) % VIEW_MODES.length];
+      writeStorage(STORAGE_KEYS.spread, state.viewMode);
+      resetZoom(state, els);
       ui.updateSpreadUI();
       state.pageHistory = [];
-      goTo(state.index);
+      if (state.viewMode === "scroll") {
+        scrollCtrl.build(state.index);
+      } else {
+        scrollCtrl.clear();
+        goTo(state.index);
+      }
       ui.bumpHud();
+    },
+    scrollPageDown() {
+      scrollCtrl.scrollByViewport(1);
     },
     cycleFitMode() {
       const idx = FIT_MODES.indexOf(state.fitMode);
@@ -314,6 +361,7 @@ function installLightbox() {
     hostEl = created.hostEl;
     els = created.els;
     input.bindOverlayEvents(els);
+    scrollCtrl.bindStageScroll(els.stage);
     ui.applyLocalizedUI();
     ui.applyFitClass();
   }
@@ -327,6 +375,7 @@ function installLightbox() {
     state.sizeCache = new Map();
     state.pageHistory = [];
     state.currentUrl = initialUrl || null;
+    state.currentUrl2 = null;
     if (initialUrl && items[startIndex]) {
       state.urlCache.set(
         items[startIndex].media_content_id,
@@ -344,7 +393,13 @@ function installLightbox() {
 
     syncConfig(hass, false);
     ui.bumpHud();
-    goTo(startIndex);
+    if (state.viewMode === "scroll") {
+      resetZoom(state, els);
+      scrollCtrl.build(startIndex);
+    } else {
+      scrollCtrl.clear();
+      goTo(startIndex);
+    }
   }
 
   function closeLightbox({ fromPopState = false } = {}) {
@@ -355,6 +410,7 @@ function installLightbox() {
     state.renderToken += 1;
     state.pageHistory = [];
     state.scrubbing = false;
+    scrollCtrl.clear();
     ui.stopSlideshow();
     ui.clearHudTimer();
     ui.closePopovers();

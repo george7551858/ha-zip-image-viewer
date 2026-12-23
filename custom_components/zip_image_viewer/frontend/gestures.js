@@ -86,6 +86,14 @@ export function createInputController({ state, getEls, ui, actions }) {
       return;
     }
 
+    // In vertical scroll mode, center taps only hide HUD without turning pages
+    if (state.viewMode === "scroll") {
+      if (state.hudVisible) {
+        ui.hideHudNow();
+      }
+      return;
+    }
+
     // Left / right zones turn pages silently without popping up the toolbar
     if (clientX < w * 0.28) {
       actions.stepByVisualSide("left");
@@ -144,7 +152,13 @@ export function createInputController({ state, getEls, ui, actions }) {
     },
     ArrowLeft: () => actions.stepByVisualSide("left"),
     ArrowRight: () => actions.stepByVisualSide("right"),
-    " ": () => actions.stepLogical(1),
+    " ": () => {
+      if (state.viewMode === "scroll") {
+        actions.scrollPageDown();
+      } else {
+        actions.stepLogical(1);
+      }
+    },
     Home: () => actions.jumpToIndex(0),
     End: () => actions.jumpToIndex(state.items.length - 1),
     r: () => actions.toggleReadingDirection(),
@@ -276,7 +290,7 @@ export function createInputController({ state, getEls, ui, actions }) {
 
   function bindMouseStageEvents(els) {
     els.stage.addEventListener("mousedown", (ev) => {
-      if (ev.button !== 0 || state.zoom <= 1.001) {
+      if (ev.button !== 0 || state.viewMode === "scroll" || state.zoom <= 1.001) {
         return;
       }
       gesture.isDragging = true;
@@ -315,7 +329,9 @@ export function createInputController({ state, getEls, ui, actions }) {
           return;
         }
         const scrollable =
-          (state.fitMode === "fit_width" || state.fitMode === "original") &&
+          (state.viewMode === "scroll" ||
+            state.fitMode === "fit_width" ||
+            state.fitMode === "original") &&
           !ev.ctrlKey &&
           !ev.metaKey;
         if (scrollable) {
@@ -358,7 +374,7 @@ export function createInputController({ state, getEls, ui, actions }) {
         gesture.touchMoved = false;
         gesture.touchStartX = ev.touches[0].clientX;
         gesture.touchStartY = ev.touches[0].clientY;
-        if (state.zoom > 1.001) {
+        if (state.viewMode !== "scroll" && state.zoom > 1.001) {
           gesture.touchPanning = true;
           gesture.touchPanOriginX = state.panX;
           gesture.touchPanOriginY = state.panY;
@@ -447,8 +463,9 @@ export function createInputController({ state, getEls, ui, actions }) {
           return;
         }
 
-        // Horizontal swipe turns page silently (no HUD popup)
+        // Horizontal swipe turns page silently (no HUD popup), disabled in vertical scroll mode
         if (
+          state.viewMode !== "scroll" &&
           state.zoom <= 1.05 &&
           Math.abs(dx) >= SWIPE_THRESHOLD_PX &&
           Math.abs(dx) > Math.abs(dy) * 1.25
