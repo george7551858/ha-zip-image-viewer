@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "zip_image_viewer"
-FRONTEND_VERSION = "1.0.1"
+FRONTEND_VERSION = "1.0.2"
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
 
@@ -117,7 +117,8 @@ MIME_TYPE_OVERRIDES = {
 API_URL_PREFIX = f"/api/{DOMAIN}/item"
 API_ITEM_URL_PREFIX = f"/api/{DOMAIN}/item"
 API_THUMB_URL_PREFIX = f"/api/{DOMAIN}/thumb"
-FRONTEND_JS_URL = f"/{DOMAIN}/media-lightbox.js"
+FRONTEND_STATIC_URL = f"/{DOMAIN}"
+FRONTEND_JS_URL = f"{FRONTEND_STATIC_URL}/media-lightbox.js"
 WS_TYPE_GET_CONFIG = f"{DOMAIN}/get_config"
 
 SERVICE_CLEAR_CACHE = "clear_cache"

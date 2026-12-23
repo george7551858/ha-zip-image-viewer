@@ -27,6 +27,7 @@ from .const import (
     DEFAULT_SHOW_IN_ROOT,
     DOMAIN,
     FRONTEND_JS_URL,
+    FRONTEND_STATIC_URL,
     FRONTEND_VERSION,
     PLATFORMS,
     SERVICE_CLEAR_CACHE,
@@ -99,10 +100,11 @@ async def _async_ensure_global_setup(hass: HomeAssistant) -> ZipImageViewerManag
     hass.http.register_view(ZipImageViewerView(hass, manager))
     hass.http.register_view(ZipImageViewerThumbView(hass, manager))
 
-    js_path = Path(__file__).parent / "frontend" / "media-lightbox.js"
+    frontend_dir = Path(__file__).parent / "frontend"
+    js_path = frontend_dir / "media-lightbox.js"
     if await hass.async_add_executor_job(js_path.is_file):
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(FRONTEND_JS_URL, str(js_path), cache_headers=False)]
+            [StaticPathConfig(FRONTEND_STATIC_URL, str(frontend_dir), cache_headers=False)]
         )
         add_extra_js_url(hass, f"{FRONTEND_JS_URL}?v={FRONTEND_VERSION}")
 

@@ -78,6 +78,9 @@ class FakeElement {
     this.children.push(child);
     return child;
   }
+  append(...nodes) {
+    this.children.push(...nodes);
+  }
   removeChild(child) {
     this.children = this.children.filter((c) => c !== child);
   }
@@ -118,6 +121,36 @@ class FakeElement {
   click() {
     this.dispatch("click");
   }
+}
+
+function loadLightboxBundle(entryPath) {
+  const visited = new Set();
+  const chunks = [];
+  const importRe = /^import\s+\{[\s\S]*?\}\s+from\s+["'](\.\/[^"']+)["'];?\s*$/gm;
+
+  function visit(filePath) {
+    const resolved = path.resolve(filePath);
+    if (visited.has(resolved)) {
+      return;
+    }
+    visited.add(resolved);
+    const raw = fs.readFileSync(resolved, "utf8");
+    const deps = [];
+    const stripped = raw
+      .replace(importRe, (_match, relPath) => {
+        deps.push(path.resolve(path.dirname(resolved), relPath));
+        return "";
+      })
+      .replace(/^export\s+(?=(?:async\s+)?function\b|const\b|let\b|var\b|class\b)/gm, "");
+
+    for (const dep of deps) {
+      visit(dep);
+    }
+    chunks.push(`// --- ${path.basename(resolved)} ---\n${stripped}`);
+  }
+
+  visit(entryPath);
+  return chunks.join("\n\n");
 }
 
 function createSandbox({ imageSizes = {}, initialStorage = {} } = {}) {
@@ -208,7 +241,7 @@ function createSandbox({ imageSizes = {}, initialStorage = {} } = {}) {
   windowObj.window = windowObj;
   windowObj.document.defaultView = windowObj;
 
-  const code = fs.readFileSync(LIGHTBOX_PATH, "utf8");
+  const code = loadLightboxBundle(LIGHTBOX_PATH);
   const ctx = vm.createContext({
     window: windowObj,
     document: windowObj.document,
