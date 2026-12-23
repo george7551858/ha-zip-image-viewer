@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "zip_image_viewer"
-FRONTEND_VERSION = "1.0.2"
+FRONTEND_VERSION = "1.1.0"
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
 
